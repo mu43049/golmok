@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>골목상장</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#121428">
+<link rel="icon" href="icon192.png"><link rel="apple-touch-icon" href="icon192.png"><link rel="manifest" href="manifest.json">
+<style>@font-face{font-family:Jua;src:url(godot/assets/font/jua.ttf)}
+html,body{margin:0;height:100%;background:#121428;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;color:#fff7e6;font-family:Jua,sans-serif}
+#canvas{position:fixed;inset:0;display:block;outline:0}
+#load{position:fixed;inset:0;background:#121428 url(cover.webp) center/cover;display:flex;align-items:flex-end;justify-content:center;transition:opacity .4s}
+#in{width:min(400px,84vw);margin-bottom:12vh;text-align:center;background:#1b2140e6;border-radius:20px;padding:20px;box-sizing:border-box}
+h1{font-weight:400;font-size:40px;margin:0}p{font-size:17px;margin:8px 0 14px}#bar{height:14px;border-radius:9px;background:#ffffff2e;overflow:hidden}#fill{height:100%;width:0;background:#ff9f43}</style></head>
+<body><canvas id="canvas" tabindex="0">이 브라우저에서는 열 수 없습니다.</canvas>
+<div id="load"><div id="in"><h1>골목상장</h1><p id="msg">게임을 받는 중이에요</p><div id="bar"><div id="fill"></div></div></div></div>
+<script src="golmok.js"></script><script>
+if(devicePixelRatio>2)Object.defineProperty(window,'devicePixelRatio',{get:()=>2,configurable:true});
+const $=i=>document.getElementById(i);
+new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:'golmok',emscriptenPoolSize:8,godotPoolSize:4,focusCanvas:true,gdextensionLibs:[],fileSizes:{'golmok.pck':7862544,'golmok.wasm':38034280}})
+.startGame({onProgress:(a,b)=>{if(b)$('fill').style.width=Math.min(100,a/b*100)+'%';if(b&&a>=b)$('msg').textContent='여는 중이에요'}})
+.then(()=>{$('load').style.opacity=0;setTimeout(()=>$('load').remove(),400)},e=>{$('msg').textContent='열지 못했어요. 새로고침해 주세요. ('+e+')'});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+</script></body></html>
