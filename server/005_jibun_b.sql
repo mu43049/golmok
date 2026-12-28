@@ -295,7 +295,7 @@ begin
   elsif vw='estate' then
     return jsonb_build_object('areas',(select jsonb_agg(jsonb_build_object('id',id,'name',name,'pct',round((idx/ref-1)*100,2)) order by ord) from gm.areas),'auctions',coalesce((select jsonb_agg(jsonb_build_object('id',a.id,'kind',a.kind,'title',a.title,'value',case when a.kind='court' then a.value end,'start',a.start,'top',a.top,'by',coalesce(gm.pname(a.top_pid),a.npc),'mine',a.top_pid is not null and a.top_pid=me,'min',coalesce(a.top+greatest(10000,a.top/100),a.start),'bids',a.bids,'left',gm.secs(a.closes),'units',(select units from gm.buildings where id=a.bld),'area',(select q.name from gm.areas q join gm.buildings b on b.area=q.id where b.id=a.bld),
        'items',case when a.kind='storage' then jsonb_array_length(a.data->'items') end,'seen',case when a.kind='storage' then a.data->'items'->0 end,'peek',case when a.kind='storage' then a.data->'items'->((a.data->'peek'->>(me::text))::int) end,'lo',a.data->'lo','hi',a.data->'hi','log',coalesce((select jsonb_agg(jsonb_build_object('who',l.who,'amt',l.amt) order by l.amt desc) from (select * from gm.auction_log where aid=a.id order by amt desc limit 4) l),'[]')) order by a.closes) from gm.auctions a where not a.done and a.closes>now()),'[]'),
-     'mine',coalesce((select jsonb_agg(jsonb_build_object('id',b.id,'name',b.name,'value',gm.bval(b),'bought',b.bought,'units',b.units,'npc',b.npc,'pct',b.pct,'rent',gm.bval(b)*6/1000*b.pct/100/b.units*least(b.units,3)/least(b.units,3),'tenants',(select coalesce(jsonb_agg(jsonb_build_object('name',p.name,'miss',p.rent_miss)),'[]') from gm.players p where p.bld=b.id))) from gm.buildings b where b.owner=me),'[]'));
+     'mine',coalesce((select jsonb_agg(jsonb_build_object('id',b.id,'name',b.name,'value',gm.bval(b),'bought',b.bought,'units',b.units,'npc',b.npc,'pct',b.pct,'rent',gm.bval(b)*6/1000*b.pct/100/greatest(1,least(b.units,3))*3/b.units,'tenants',(select coalesce(jsonb_agg(jsonb_build_object('name',p.name,'miss',p.rent_miss)),'[]') from gm.players p where p.bld=b.id))) from gm.buildings b where b.owner=me),'[]'));
   elsif vw='meeting' then
     select * into v from gm.votes q where (arg='' or cid=arg) order by closed,id desc limit 1; if arg<>'' then w:=arg; else w:=coalesce(v.cid,'saebyeok'); end if; select * into c from gm.companies where id=w;
     return jsonb_build_object('cid',c.id,'company',c.name,'ceo',gm.pname(c.ceo),'ceo_me',c.ceo is not null and c.ceo=me,'total',c.total,'my_shares',coalesce((select qty from gm.holdings where cid=c.id and pid=me),0),'need',c.total/100,'vote',case when v.id is null then null else gm.vote_json(v,me) end,
@@ -340,6 +340,7 @@ begin
   end if;
   select * into x from gm.players where id=me;
   r:=r||jsonb_build_object('me',jsonb_build_object('name',x.name,'cash',x.cash,'free',gm.free_cash(me),'net_worth',gm.worth(me),'path',x.path,'unread',(select count(*) from gm.offers q where status='open' and ((pid=me and turn='emp') or (turn='boss' and firm in(select id from gm.firms where owner=me)))),'note_id',(select coalesce(max(id),0) from gm.notes where pid=me)));
+  if p_full then r:=r||jsonb_build_object('chat',coalesce((select jsonb_agg(jsonb_build_object('id',id,'kind',kind,'who',who,'body',body,'me',pid=me) order by id) from (select * from gm.feed where kind='chat' order by id desc limit 30) q),'[]')); end if;
   if p_view<>'' then r:=r||jsonb_build_object('view',p_view,'arg',p_arg,'data',gm.view(me,p_view,p_arg)); end if;
   return r;
 end $$;
@@ -356,6 +357,9 @@ begin
   return r;
 exception when invalid_text_representation or numeric_value_out_of_range or invalid_parameter_value then return gm.fail('입력한 값을 확인해 주세요.');
 end $$;
+
+do $$ declare s text; begin select pg_get_functiondef('public.gm_join(text,text)'::regprocedure) into s; s:=replace(s,'perform gm.news(nm||'', 지하철역 앞에서 0원으로 첫날을 시작했다.'');',''); execute s;
+  select pg_get_functiondef('gm.advance(text)'::regprocedure) into s; s:=replace(s,'delete from gm.feed where id<(select max(id)-300 from gm.feed);','delete from gm.feed where at<now()-interval ''2 days'';'); execute s; end $$;
 
 -- 집주인이 있는 방은 그 건물의 월세 비율로 낸다
 do $$ declare s text; begin select pg_get_functiondef('gm.life_tick(bigint)'::regprocedure) into s;
