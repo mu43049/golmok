@@ -130,6 +130,17 @@ func ask(head: String, fields: Array, ok_text: String = "확인", note: String =
 	return PackedStringArray()
 
 
+## 환생: 전부 지우는 일이라 "환생"이라고 직접 적어야 한다
+func reborn() -> void:
+	var a := await ask("환생", [{"label": "정말 하려면 '환생'이라고 적으세요", "value": "", "max": 4}], "환생하기", "돈, 주식, 건물, 회사, 직장, 능력치가 모두 사라지고 능력치 고르기부터 다시 시작해요. 이름과 대화만 남아요. 되돌릴 수 없어요.")
+	if a.size() != 1:
+		return
+	if a[0] != "환생":
+		toast.emit("'환생'이라고 적어야 해요.", false)
+		return
+	await act("reborn")
+
+
 ## 되돌릴 수 없는 일을 누르기 전에 묻는다. 두 번 눌러야 실행된다.
 func confirm(head: String, note: String, ok_text: String) -> bool:
 	return (await ask(head, [], ok_text, note)).size() > 0

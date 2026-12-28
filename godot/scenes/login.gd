@@ -187,9 +187,9 @@ func _money() -> void:
 			tw.tween_property(r, "position:y", size.y, t)
 			tw.parallel().tween_property(r, "rotation", r.rotation + randf_range(-1.5, 1.5), t)
 			tw.tween_callback(f.bind(f))
-		get_tree().create_timer(1.0 + i * 2.6).timeout.connect(func():
-			if is_instance_valid(r) and r.is_inside_tree():
-				fall.call(fall))
+		var w := r.create_tween()
+		w.tween_interval(1.0 + i * 2.6)
+		w.tween_callback(fall.bind(fall))
 
 
 # ---------------------------------------------------------------- 들어가기

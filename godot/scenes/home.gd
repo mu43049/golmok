@@ -30,6 +30,8 @@ func build(d: Dictionary) -> void:
 		who += ", 구직 중"
 	K.text(a, who, 30, K.DIM)
 	var rate := 0.0
+	if job is Dictionary:  # 월급은 초마다 통장에 들어온다
+		rate = float(job["rate"])
 	K.ticker(a, float(me.get("cash", 0)), rate, 62, K.WHITE).add_theme_font_override("font", K.font("k"))
 	var rk: Dictionary = g.ranking()
 	var rb := K.card_btn(top, go.bind("rank"), "jb_inset", 0, Vector4(26, 10, 26, 14))
@@ -101,7 +103,9 @@ func build(d: Dictionary) -> void:
 			var r := K.row(c)
 			K.text(r, n["body"], 30, K.SOFT, "r", true)
 			K.text(r, K.ago(int(n["ago"])), 26, K.DIM)
-	K.btn(root, "나가기(로그아웃)", func(): g.logout(), "dark", false, 30, 90)
+	var o := K.row(root)
+	K.btn(o, "나가기(로그아웃)", func(): g.logout(), "dark", true, 30, 90)
+	K.btn(o, "환생 (처음부터)", reborn, "red", true, 30, 90)
 
 
 func _scene(d: Dictionary, firm: Variant, job: Variant, h: Dictionary) -> void:
@@ -198,11 +202,11 @@ func _job(j: Dictionary) -> void:
 	var c := K.card_btn(root, go.bind("jobs"), "jb_card", 14)
 	var r := K.row(c)
 	var v := K.col(r, 0)
-	K.text(v, "이번 달 성과 (월급날까지 쌓임)", 28, K.DIM)
+	K.text(v, "월급 (초마다 통장으로)", 28, K.DIM)
 	K.text(v, "초당 +%.0f원" % float(j["rate"]), 58, K.GOLD, "k")
 	var v2 := K.col(r, 2)
 	v2.size_flags_horizontal = Control.SIZE_SHRINK_END
-	K.ticker(v2, float(j["accrued"]), float(j["rate"]), 34, K.WHITE, "쌓인 월급 %s").horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	K.ticker(v2, float(j["accrued"]), float(j["rate"]), 34, K.WHITE, "이번 달 %s").horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var lk := float(j["luck"])
 	K.text(v2, "이번 달 운 %s x%.2f" % ["대박" if lk >= 1.5 else ("좋음" if lk >= 1.05 else ("보통" if lk >= 0.85 else "나쁨")), lk], 30, K.tone(lk - 0.95), "b", false, HORIZONTAL_ALIGNMENT_RIGHT)
 	var gr := K.grid(c, 4, 10)

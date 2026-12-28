@@ -108,7 +108,7 @@ func _now() -> void:
 
 
 func _quit() -> void:
-	var n := "쌓인 월급 %s을 정산받고 나와요." % K.short(job["accrued"])
+	var n := "지금까지 번 월급은 이미 통장에 있어요."
 	if job.get("ends_in") != null and int(job["ends_in"]) > 0:
 		n += " 계약이 %d달 남아서 계약서에 적은 위약금을 내야 해요." % int(job["ends_in"])
 	if await confirm("%s 퇴사" % job["company"], n, "사표 내기"):
