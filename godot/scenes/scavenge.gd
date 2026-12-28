@@ -29,6 +29,8 @@ const POOL := [
 var g: Node
 var time_left := TIME_LIMIT
 var running := true
+var run_id := ""
+var goods_labels: Array = []
 var cells: Array = []          # GRID x GRID, 놓인 물건(Control) 또는 null
 var items: Array = []
 var dragging: Control = null
@@ -40,7 +42,6 @@ var result_layer: Control
 
 func _ready() -> void:
 	g = UI.game(self)
-	randomize()
 	for y in GRID:
 		var row: Array = []
 		for x in GRID:
@@ -51,37 +52,42 @@ func _ready() -> void:
 	UI.panel(self, "ui_panel_dark", Vector2(30, 40), Vector2(1020, 250), 48)
 	timer_label = UI.label(self, "30", Vector2(60, 50), Vector2(260, 130), 110, UI.YELLOW, HORIZONTAL_ALIGNMENT_CENTER, 12)
 	UI.label(self, "골목 수색", Vector2(330, 56), Vector2(690, 70), 56, UI.CREAM, HORIZONTAL_ALIGNMENT_LEFT)
-	var p: Dictionary = g.prices() if g != null else {}
-	UI.label(self, "폐지 %s  고철 %s  구리선 %s" % [
-		UI.won(int(p.get("paper", 0))), UI.won(int(p.get("scrap", 0))), UI.won(int(p.get("copper", 0)))],
-		Vector2(330, 126), Vector2(700, 60), 34, UI.CREAM, HORIZONTAL_ALIGNMENT_LEFT)
+	# 고물 시세는 수색 중에도 매초 바뀐다. 정산은 출발할 때의 시세로 서버가 한다.
+	goods_labels = UI.goods_strip(self, Vector2(330, 126), Vector2(700, 60), 32)
+	g.changed.connect(_refresh_prices)
+	_refresh_prices()
 	load_label = UI.label(self, "", Vector2(60, 200), Vector2(960, 70), 36, UI.CREAM)
 
-	# 손수레 격자(그림 한 장). 칸 경계는 그림에 그려져 있다.
-	UI.panel(self, "ui_panel_cream", GRID_POS - Vector2(24, 24), Vector2(CELL * GRID + 48, CELL * GRID + 48), 48)
-	var grid_art := UI.image(self, "prop_cart_grid", GRID_POS, Vector2(CELL * GRID, CELL * GRID))
+	# 손수레(그림 한 장). 그림 안쪽 칸 영역이 4x4 격자와 딱 맞게 놓는다.
+	var gw := CELL * GRID / 0.828
+	var gh := CELL * GRID / 0.849
+	var grid_art := UI.image(self, "prop_cart_grid", GRID_POS - Vector2(gw * 0.0898, gh * 0.0635), Vector2(gw, gh))
 	grid_art.stretch_mode = TextureRect.STRETCH_SCALE
 
-	_spawn_items()
+	running = false
+	var d: Dictionary = await g.scavenge_start()
+	if not is_inside_tree():
+		return
+	if not bool(d.get("ok", false)):
+		_show_message("수색할 수 없어요", str(d.get("msg", "")))
+		return
+	run_id = str(d["run"])
+	running = true
+	_spawn_items(d["items"])
 
 	var go := UI.button(self, "ui_btn_orange", "출발", Vector2(290, 1650), Vector2(500, 140), 64)
 	go.pressed.connect(_finish)
 	_update_load()
 
 
-func _spawn_items() -> void:
-	var count := randi_range(7, 8)
-	var total_weight := 0
-	for d in POOL:
-		total_weight += int(d["weight"])
-	for i in count:
-		var roll := randi_range(1, total_weight)
-		var def: Dictionary = POOL[0]
-		for d in POOL:
-			roll -= int(d["weight"])
-			if roll <= 0:
-				def = d
-				break
+## types: 서버가 정한 물건 종류 번호(POOL 순서)
+func _refresh_prices() -> void:
+	UI.goods_update(goods_labels, g.goods())
+
+
+func _spawn_items(types: Array) -> void:
+	for i in types.size():
+		var def: Dictionary = POOL[int(types[i])]
 		var sz := Vector2(float(def["w"]) * CELL, float(def["h"]) * CELL)
 		var slot := Vector2(i % 4, int(i / 4.0))
 		var home := FLOOR_POS + Vector2(slot.x * SLOT.x, slot.y * SLOT.y) + Vector2(randf_range(0, 20), randf_range(0, 20))
@@ -93,13 +99,8 @@ func _spawn_items() -> void:
 		it.set_meta("home", home)
 		it.set_meta("cell", Vector2i(-1, -1))
 		add_child(it)
-		UI.panel(it, "ui_tile_cream", Vector2(3, 3), sz - Vector2(6, 6))
-		if Art.has(def["art"]):
-			UI.image(it, def["art"], Vector2(14, 8), sz - Vector2(28, 52))
-			UI.label(it, def["name"], Vector2(6, sz.y - 50), Vector2(sz.x - 12, 40), 28, UI.NAVY)
-		else:
-			# 소품 그림이 오기 전에는 이름만 보여 준다.
-			UI.label(it, def["name"], Vector2(8, 8), sz - Vector2(16, 22), 34, UI.NAVY)
+		UI.image(it, def["art"], Vector2(4, 4), sz - Vector2(8, 8))
+		UI.label(it, def["name"], Vector2(0, sz.y - 40), Vector2(sz.x, 40), 26, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 10)
 		it.gui_input.connect(_on_item_input.bind(it))
 		items.append(it)
 
@@ -196,27 +197,37 @@ func _finish() -> void:
 	if dragging != null:
 		_drop(dragging)
 		dragging = null
-	var payload: Array[Dictionary] = []
+	var payload: Array = []
 	var lines := PackedStringArray()
 	for it in _loaded():
 		var def: Dictionary = it.get_meta("def")
-		payload.append({"kind": def["kind"], "kg": float(def["kg"])})
+		var c: Vector2i = it.get_meta("cell")
+		payload.append([items.find(it), c.x, c.y])
 		lines.append("%s %.1fkg" % [def["name"], float(def["kg"])])
-	var pay := 0
-	if g != null:
-		pay = int(g.scavenge_payout(payload))
-	_show_result(pay, lines)
+	var d: Dictionary = await g.scavenge_finish(run_id, payload)
+	if not is_inside_tree():
+		return
+	if bool(d.get("ok", false)):
+		_show_result(int(d.get("pay", 0)), lines)
+	else:
+		_show_message("정산하지 못했어요", str(d.get("msg", "")))
 
 
-func _show_result(pay: int, lines: PackedStringArray) -> void:
+func _show_message(title: String, body: String) -> void:
+	_show_result(0, PackedStringArray([body]), title)
+
+
+func _show_result(pay: int, lines: PackedStringArray, title: String = "수색 끝") -> void:
 	result_layer = Control.new()
 	result_layer.size = Vector2(1080, 1920)
 	result_layer.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(result_layer)
 	UI.panel(result_layer, "ui_panel_cream", Vector2(110, 520), Vector2(860, 860), 48)
-	UI.label(result_layer, "수색 끝", Vector2(110, 560), Vector2(860, 100), 72, UI.NAVY)
+	UI.label(result_layer, title, Vector2(110, 560), Vector2(860, 100), 72, UI.NAVY)
 	var body := "실은 물건이 없습니다" if lines.is_empty() else "\n".join(lines)
 	UI.label(result_layer, body, Vector2(170, 680), Vector2(740, 360), 38, UI.NAVY)
-	UI.label(result_layer, "+" + UI.won(pay), Vector2(110, 1050), Vector2(860, 130), 100, UI.RED)
+	if title == "수색 끝":
+		UI.image(result_layer, "fx_coin_burst", Vector2(390, 980), Vector2(300, 300)).modulate = Color(1, 1, 1, 0.55)
+		UI.label(result_layer, "+" + UI.won(pay), Vector2(110, 1050), Vector2(860, 130), 100, UI.RED)
 	var ok := UI.button(result_layer, "ui_btn_orange", "확인", Vector2(310, 1210), Vector2(460, 130), 60)
 	ok.pressed.connect(func(): finished.emit())

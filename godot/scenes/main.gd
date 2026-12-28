@@ -7,11 +7,13 @@ const Scavenge = preload("res://scenes/scavenge.gd")
 const Stock = preload("res://scenes/stock.gd")
 const Meeting = preload("res://scenes/meeting.gd")
 const Info = preload("res://scenes/info.gd")
+const News = preload("res://scenes/news.gd")
+const Login = preload("res://scenes/login.gd")
 
 const TAB_H := 180.0
 const TABS := [
 	{"id": "street", "label": "골목", "icon": "ic_tab_street"},
-	{"id": "bag", "label": "가방", "icon": "ic_tab_bag"},
+	{"id": "news", "label": "소식", "icon": "ic_app_news"},
 	{"id": "stock", "label": "증권", "icon": "ic_tab_stock"},
 	{"id": "vote", "label": "주총", "icon": "ic_tab_vote"},
 	{"id": "wallet", "label": "지갑", "icon": "ic_tab_wallet"},
@@ -39,10 +41,15 @@ func _ready() -> void:
 	_build_tabbar()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
-	if g != null and g.has_signal("changed"):
-		g.changed.connect(_refresh)
-	show_tab("street")
-	_refresh()
+	g.changed.connect(_refresh)
+	g.logged_out.connect(_show_login, CONNECT_DEFERRED)
+	if g.token == "":
+		_show_login()
+	else:
+		hud.visible = false
+		tabbar.visible = false
+		UI.background(content, "bg_street_night")
+		UI.label(content, "골목으로 가는 중", Vector2(0, 1500), Vector2(1080, 100), 56, UI.YELLOW, HORIZONTAL_ALIGNMENT_CENTER, 12)
 
 
 ## 1080×1920 칸을 화면 가운데에 두고, 탭은 화면 맨 아래에 붙인다.
@@ -64,7 +71,7 @@ func _build_hud() -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hud)
 	cash_label = UI.pill(hud, "ic_coin", "0원", Vector2(40, 56), Vector2(430, 100), 50)
-	rank_label = UI.pill(hud, "ic_trophy", "친구 중 -위", Vector2(610, 56), Vector2(430, 100), 46)
+	rank_label = UI.pill(hud, "ic_trophy", "-위", Vector2(610, 56), Vector2(430, 100), 46)
 
 
 func _build_tabbar() -> void:
@@ -95,22 +102,23 @@ func show_tab(id: String) -> void:
 	UI.clear(content)
 	hud.visible = true
 	tabbar.visible = true
+	if id != "stock":
+		g.set_focus("-")
 	var screen  # 화면마다 스크립트가 달라 형을 고정하지 않는다
 	match id:
 		"street":
 			screen = Street.new()
 			screen.start_scavenge.connect(_open_scavenge, CONNECT_DEFERRED)
+			screen.open_news.connect(show_tab.bind("news"), CONNECT_DEFERRED)
 			screen.open_stock.connect(show_tab.bind("stock"), CONNECT_DEFERRED)
 		"stock":
 			screen = Stock.new()
 		"vote":
 			screen = Meeting.new()
-		"bag":
-			screen = Info.new()
-			screen.mode = "bag"
+		"news":
+			screen = News.new()
 		_:
 			screen = Info.new()
-			screen.mode = "wallet"
 	screen.size = Vector2(1080, 1920)
 	content.add_child(screen)
 	for i in TABS.size():
@@ -121,6 +129,7 @@ func show_tab(id: String) -> void:
 
 func _open_scavenge() -> void:
 	current = "scavenge"
+	g.set_focus("-")
 	UI.clear(content)
 	tabbar.visible = false
 	hud.visible = false
@@ -131,16 +140,19 @@ func _open_scavenge() -> void:
 
 
 func _refresh() -> void:
-	if g == null:
-		cash_label.text = "0원"
-		rank_label.text = "서버 없음"
-		return
-	var me: Dictionary = g.me()
-	cash_label.text = UI.won(int(me.get("cash", 0)))
-	var list: Array = g.ranking()
-	var place := 0
-	for i in list.size():
-		if list[i].get("id", "") == me.get("id", ""):
-			place = i + 1
-			break
-	rank_label.text = ("친구 중 %d위" % place) if place > 0 else "순위 없음"
+	cash_label.text = UI.won(int(g.me().get("cash", 0)))
+	var r: Dictionary = g.ranking()
+	rank_label.text = "%d명 중 %d위" % [int(r.get("count", 0)), int(r.get("mine", 0))]
+	if current == "":
+		show_tab("street")
+
+
+## 로그인 전에는 첫 화면만 보여 준다.
+func _show_login() -> void:
+	current = ""
+	UI.clear(content)
+	hud.visible = false
+	tabbar.visible = false
+	var s := Login.new()
+	s.size = Vector2(1080, 1920)
+	content.add_child(s)

@@ -1,0 +1,28 @@
+import http from 'http';import fs from 'fs';import {spawnSync} from 'child_process';import {createRequire} from 'module';
+const {chromium}=createRequire('/opt/node22/lib/node_modules/')('playwright');const R='/home/claude/golmok_repo/';
+const sql=q=>{const r=spawnSync('psql',['-h','/tmp','-p','5544','-U','postgres','-d','gt','-Atq','-v','ON_ERROR_STOP=1'],{input:q,encoding:'utf8'});if(r.status)console.log('SQL',r.stderr);return r.stdout.trim()};
+const lit=v=>typeof v==='number'?String(v):"'"+(typeof v==='object'?JSON.stringify(v):String(v)).replace(/'/g,"''")+"'";
+http.createServer((q,r)=>{const u=q.url.split('?')[0];
+ if(u.includes('/rpc/')){let b='';q.on('data',x=>b+=x);q.on('end',()=>{const a=JSON.parse(b),f=u.split('/').pop();const o=sql(`set role anon; select public.${f}(${Object.entries(a).map(([k,v])=>k+'=>'+lit(v)).join(',')})`);r.writeHead(o?200:400,{'content-type':'application/json'});r.end(o)});return}
+ let f=u.replace('/golmok/','')||'index.html';if(!fs.existsSync(R+f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{html:'text/html',js:'text/javascript',wasm:'application/wasm'}[f.split('.').pop()]||'application/octet-stream'});fs.createReadStream(R+f).pipe(r)}).listen(8098);
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const k=390/1080,oy=(844-1920*k)/2,tb=844-90*k;let n=0;
+const open=async tag=>{const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1.5,hasTouch:true,isMobile:true});await c.addInitScript("window.GM_API='http://127.0.0.1:8098'");const p=await c.newPage();p.on('console',m=>/error|:\d+ @/i.test(m.text())&&!/script cache/.test(m.text())&&console.log(tag,m.text().slice(0,300)));p.on('pageerror',e=>console.log(tag,'PAGEERR',e.message));
+ await p.goto('http://127.0.0.1:8098/golmok/');await p.waitForFunction(()=>!document.getElementById('load'),null,{timeout:120000});await p.waitForTimeout(1500);
+ p.tap2=async(x,y,t=1500)=>{await p.touchscreen.tap(x*k,y*k+oy);await p.waitForTimeout(t)};p.tab=async i=>{await p.touchscreen.tap((108+216*i)*k,tb);await p.waitForTimeout(1200)};p.shot=async()=>{await p.screenshot({path:`o${++n}.png`})};
+ p.form=async(...v)=>{await p.waitForSelector('#ask form',{state:'visible'});await p.fill('#i1',v[0]);if(v[1])await p.fill('#i2',v[1]);await p.click('#ao');await p.waitForTimeout(3000)};return p};
+const A=await open('A');await A.shot();await A.tap2(300,1630,800);await A.form('도윤이','secret12');await A.waitForTimeout(1500);await A.shot();
+await A.tap2(540,1610,2500);
+const c=await A.context().newCDPSession(A),drag=async(x,y,X,Y)=>{const e=(t,x,y)=>c.send('Input.dispatchTouchEvent',{type:t,touchPoints:t==='touchEnd'?[]:[{x:x*k,y:y*k+oy}]});await e('touchStart',x,y);await A.waitForTimeout(80);for(let i=1;i<=5;i++)await e('touchMove',x+(X-x)*i/5,y+(Y-y)*i/5);await A.waitForTimeout(80);await e('touchEnd');await A.waitForTimeout(250)};
+await drag(100,390,320,1070);await drag(350,390,320+280,1070);await drag(600,390,320,1350);await A.shot();await A.tap2(540,1720,2500);await A.shot();await A.tap2(540,1275,1500);
+sql("update gm.players set cash=800000 where name='도윤이'");
+await A.tab(2);await A.waitForTimeout(2500);await A.shot();await A.waitForTimeout(4000);await A.shot();
+await A.tap2(521,354,2500);await A.shot();
+await A.tap2(540,468,3500);await A.shot();await A.waitForTimeout(5000);await A.shot();
+await A.tap2(173,1630,3000);await A.shot();
+await A.tap2(108,254,1500);await A.tap2(200,354,2500);await A.shot();
+await A.tab(1);await A.waitForTimeout(2000);await A.shot();
+await A.tab(3);await A.waitForTimeout(2000);await A.shot();
+await A.tab(4);await A.waitForTimeout(3000);await A.shot();
+await A.tab(0);await A.waitForTimeout(1500);await A.tap2(540,600,4000);await A.shot();
+console.log('shots',n);await b.close();process.exit(0);

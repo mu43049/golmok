@@ -1,17 +1,20 @@
 extends RefCounted
-## 그림 찾기. res://assets/art/<name>.png 가 있으면 그 그림을, 없으면 회색 자리표시를 돌려준다.
+## 그림 찾기. res://assets/art/<name>.webp 또는 .png 가 있으면 그 그림을, 없으면 회색 자리표시를 돌려준다.
 ## 사용: const Art = preload("res://ui/art.gd")  →  Art.tex("ui_btn_orange")
 
 static var _cache: Dictionary = {}
 
 
 static func path_of(art_name: String) -> String:
-	return "res://assets/art/%s.png" % art_name
+	for ext in ["webp", "png"]:
+		var p := "res://assets/art/%s.%s" % [art_name, ext]
+		if FileAccess.file_exists(p):
+			return p
+	return ""
 
 
 static func has(art_name: String) -> bool:
-	var p := path_of(art_name)
-	return ResourceLoader.exists(p) or FileAccess.file_exists(p)
+	return path_of(art_name) != ""
 
 
 static func tex(art_name: String) -> Texture2D:
@@ -19,10 +22,7 @@ static func tex(art_name: String) -> Texture2D:
 		return _cache[art_name]
 	var p := path_of(art_name)
 	var t: Texture2D = null
-	if ResourceLoader.exists(p):
-		t = load(p) as Texture2D
-	if t == null and FileAccess.file_exists(p):
-		# 아직 임포트되지 않은 PNG도 읽는다.
+	if p != "":
 		var img := Image.load_from_file(p)
 		if img != null:
 			t = ImageTexture.create_from_image(img)

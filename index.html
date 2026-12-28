@@ -8,13 +8,30 @@ html,body{margin:0;height:100%;background:#121428;overflow:hidden;touch-action:n
 #canvas{position:fixed;inset:0;display:block;outline:0}
 #load{position:fixed;inset:0;background:#121428 url(cover.webp) center/cover;display:flex;align-items:flex-end;justify-content:center;transition:opacity .4s}
 #in{width:min(400px,84vw);margin-bottom:12vh;text-align:center;background:#1b2140e6;border-radius:20px;padding:20px;box-sizing:border-box}
-h1{font-weight:400;font-size:40px;margin:0}p{font-size:17px;margin:8px 0 14px}#bar{height:14px;border-radius:9px;background:#ffffff2e;overflow:hidden}#fill{height:100%;width:0;background:#ff9f43}</style></head>
+h1{font-weight:400;font-size:40px;margin:0}p{font-size:17px;margin:8px 0 14px}#bar{height:14px;border-radius:9px;background:#ffffff2e;overflow:hidden}#fill{height:100%;width:0;background:#ff9f43}
+#ask{position:fixed;inset:0;background:#0a0926a8;display:none;justify-content:center;align-items:flex-start;padding-top:max(70px,calc(env(safe-area-inset-top) + 40px));z-index:9}
+#ask form{width:min(400px,88vw);box-sizing:border-box;padding:20px;background:#fff3d9;color:#352741;border:3px solid #33253f;border-radius:20px;box-shadow:inset 0 -5px #dfa277}
+#ask h2{font-weight:400;font-size:24px;margin:0 0 6px;text-align:center}#ask small{display:block;text-align:center;font-size:15px;line-height:1.5;margin-bottom:12px;color:#6d5564}
+#ask label{display:block;font-size:16px;margin:10px 0 5px}#ask input{width:100%;box-sizing:border-box;font:20px sans-serif;padding:12px;border:2px solid #33253f;border-radius:12px;background:#fff;color:#352741;user-select:text;-webkit-user-select:text;touch-action:auto}
+#ask div{display:flex;gap:10px;margin-top:16px}#ask button{flex:1;height:52px;font:21px Jua,sans-serif;color:#fff;border:2px solid #381f34;border-radius:15px;background:linear-gradient(#999fc7,#74789f);box-shadow:inset 0 3px #c1c9e7,inset 0 -5px #545077}#ask button[type=submit]{background:linear-gradient(#ffbd39,#ff8d18);box-shadow:inset 0 3px #ffe779,inset 0 -5px #dd581b;-webkit-text-stroke:3px #6e3521;paint-order:stroke fill}
+</style></head>
 <body><canvas id="canvas" tabindex="0">이 브라우저에서는 열 수 없습니다.</canvas>
 <div id="load"><div id="in"><h1>골목상장</h1><p id="msg">게임을 받는 중이에요</p><div id="bar"><div id="fill"></div></div></div></div>
+<div id="ask"><form autocomplete="on"><h2 id="at"></h2><small id="as"></small><label id="l1" for="i1"></label><input id="i1" autocapitalize="off" autocorrect="off" spellcheck="false"><label id="l2" for="i2">비밀번호 (6자 이상)</label><input id="i2" type="password" maxlength="60"><div><button type="button" id="ax">그만</button><button type="submit" id="ao"></button></div></form></div>
 <script src="golmok.js"></script><script>
+// 글자 입력 창: 게임이 gmAsk로 열고 gmTake로 결과를 가져간다
+(()=>{const q=i=>document.getElementById(i);let out='',on='';
+const K={join:['골목에서 쓸 이름','다른 곳에서 쓰는 비밀번호는 쓰지 마세요. 잊으면 되찾을 수 없어요.','이름 (2~10자)',10,'시작'],login:['이어 하기','','이름',10,'들어가기'],chat:['골목에 말하기','','할 말 (80자까지)',80,'보내기']};
+window.gmAsk=k=>{const v=K[k];on=k;out='';q('at').textContent=v[0];q('as').textContent=v[1];q('l1').textContent=v[2];q('i1').maxLength=v[3];q('i1').value=q('i2').value='';q('i1').autocomplete=k==='chat'?'off':'username';q('i2').autocomplete=k==='join'?'new-password':'current-password';q('ao').textContent=v[4];q('l2').style.display=q('i2').style.display=k==='chat'?'none':'block';q('ask').style.display='flex';q('i1').focus()};
+window.gmTake=()=>{const r=out;out='';return r};
+const close=v=>{out=JSON.stringify(v);on='';q('ask').style.display='none';document.activeElement.blur();q('canvas').focus();scrollTo(0,0)};
+q('ask').firstElementChild.addEventListener('submit',e=>{e.preventDefault();const a=q('i1').value.trim(),b=q('i2').value;if(!a)return q('i1').focus();if(on!=='chat'&&b.length<6)return q('i2').focus();close(on==='chat'?[a]:[a,b])});q('ax').addEventListener('click',()=>close([]));
+for(const k of ['keydown','keyup','keypress','touchstart','touchend','touchmove','mousedown','mouseup','pointerdown','pointerup','input','compositionstart','compositionend'])q('ask').addEventListener(k,e=>e.stopPropagation());
+document.addEventListener('focusin',e=>{if(on&&!q('ask').contains(e.target))q('i1').focus()})})();
+
 if(devicePixelRatio>2)Object.defineProperty(window,'devicePixelRatio',{get:()=>2,configurable:true});
 const $=i=>document.getElementById(i);
-new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:'golmok',emscriptenPoolSize:8,godotPoolSize:4,focusCanvas:true,gdextensionLibs:[],fileSizes:{'golmok.pck':7863552,'golmok.wasm':38034280}})
+new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:'golmok',emscriptenPoolSize:8,godotPoolSize:4,focusCanvas:true,gdextensionLibs:[],fileSizes:{'golmok.pck':6759968,'golmok.wasm':38034280}})
 .startGame({onProgress:(a,b)=>{if(b)$('fill').style.width=Math.min(100,a/b*100)+'%';if(b&&a>=b)$('msg').textContent='여는 중이에요'}})
 .then(()=>{$('load').style.opacity=0;setTimeout(()=>$('load').remove(),400)},e=>{$('msg').textContent='열지 못했어요. 새로고침해 주세요. ('+e+')'});
 document.addEventListener('contextmenu',e=>e.preventDefault());
