@@ -28,6 +28,7 @@ var toasts: VBoxContainer
 var current := ""
 var history: PackedStringArray = []
 var _note_seen := -1
+var on_title := true
 
 
 func _ready() -> void:
@@ -69,11 +70,7 @@ func _ready() -> void:
 		add_child(tm)
 	g.changed.connect(_refresh)
 	g.logged_out.connect(_show_login, CONNECT_DEFERRED)
-	if g.token == "":
-		_show_login()
-	else:
-		_dark()
-		nav.visible = false
+	_show_login()  # 로그인돼 있어도 켤 때는 언제나 타이틀부터
 
 
 func _dark() -> void:
@@ -129,6 +126,7 @@ func _build_nav() -> void:
 func open(link: String) -> void:
 	if link == "":
 		return
+	on_title = false
 	if link == "back":
 		link = "home"
 		if history.size() > 0:
@@ -190,6 +188,8 @@ func say(msg: String, good: bool = true, link: String = "") -> void:
 
 
 func _refresh() -> void:
+	if on_title:
+		return
 	if g.me().get("path") == null:
 		if current != "setup":
 			current = ""
@@ -204,7 +204,7 @@ func _refresh() -> void:
 
 ## 홈이 아닌 화면에 있을 때도 새 알림을 받아 온다
 func _peek() -> void:
-	if g.token == "" or g.view == "home" or g.me().get("path") == null:
+	if on_title or g.token == "" or g.view == "home" or g.me().get("path") == null:
 		return
 	var d: Dictionary = await g.rpc_call("gm_sync", {"p_token": g.token, "p_focus": "-", "p_full": false, "p_view": "home", "p_arg": ""})
 	if d.get("data") is Dictionary:
@@ -243,6 +243,7 @@ func burst(n: String) -> void:
 
 
 func _show_login() -> void:
+	on_title = true
 	current = ""
 	history.clear()
 	_note_seen = -1
@@ -253,4 +254,7 @@ func _show_login() -> void:
 	var s: Control = load("res://scenes/login.gd").new()
 	s.set_anchors_preset(Control.PRESET_FULL_RECT)
 	s.connect("toast", say)
+	s.connect("start", func():
+		on_title = false
+		_refresh(), CONNECT_DEFERRED)
 	holder.add_child(s)
