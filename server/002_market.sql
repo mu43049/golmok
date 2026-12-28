@@ -13,7 +13,7 @@ alter table gm.candles enable row level security; alter table gm.goods enable ro
 
 insert into gm.players(name,name_key,npc) values('개미들','개미들',true);
 do $$ begin if (select id from gm.players where name='개미들')<>3 then raise exception 'AI 계정 번호가 3이 아니다'; end if; end $$;
-update gm.companies set ord=1,tick=5,vol=0.00035;
+update gm.companies set ord=1,tick=5,vol=0.00035 where true;
 insert into gm.companies(id,name,total,ceo,last_price,fair,ref_price,kind,tick,vol,ord,sector) values
  ('gimbap','삼각김밥천국',100000,null,3400,3400,3400,'stock',5,0.0003,2,'food'),
  ('ramyun','꼬불라면',100000,null,8700,8700,8700,'stock',10,0.0003,3,'food'),
@@ -74,7 +74,7 @@ insert into gm.companies(id,name,total,ceo,last_price,fair,ref_price,kind,tick,v
  ('frog','개구리밈',10000000,null,64,64,64,'coin',1,0.002,58,'coin'),
  ('nunchicoin','눈치코인',10000000,null,1280,1280,1280,'coin',1,0.0012,59,'coin'),
  ('ppopgicoin','뽑기토큰',10000000,null,540,540,540,'coin',1,0.0013,60,'coin');
-update gm.companies set base=fair,high=last_price,low=last_price,prev=last_price;
+update gm.companies set base=fair,high=last_price,low=last_price,prev=last_price where true;
 update gm.holdings set qty=2850 where cid='saebyeok' and pid=2;
 insert into gm.holdings(cid,pid,qty) values('saebyeok',3,2850);
 insert into gm.holdings(cid,pid,qty) select c.id,x,c.total/2 from gm.companies c, unnest(array[2,3]) x where c.id<>'saebyeok';
@@ -144,13 +144,13 @@ begin
   if smode='short' then
     update gm.holdings set qty=qty-q where cid=c and pid=2;
     update gm.holdings set interest_at=case when short_qty=0 and loan=0 then now() else interest_at end, short_qty=short_qty+q,short_proceeds=short_proceeds+net,short_margin=short_margin+amt/2 where cid=c and pid=seller;
-    perform gm.pay(seller,net,'공매도'); update gm.meta set tax=tax+tx;
+    perform gm.pay(seller,net,'공매도'); update gm.meta set tax=tax+tx where true;
   else
     update gm.holdings set qty=qty-q where cid=c and pid=seller;
     if seller not in(2,3) then
       select loan into rp from gm.holdings where cid=c and pid=seller; rp:=least(rp,net);
       update gm.holdings set loan=loan-rp where cid=c and pid=seller;
-      perform gm.pay(seller,net-rp,'매도'); update gm.meta set tax=tax+tx;
+      perform gm.pay(seller,net-rp,'매도'); update gm.meta set tax=tax+tx where true;
     end if;
   end if;
   select last_price into lp from gm.companies where id=c;
@@ -257,25 +257,28 @@ begin
   select * into m from gm.meta; el:=extract(epoch from now()-m.last_step);
   if el<1 then return; end if;
   if el>30 then -- 아무도 없던 시간: 종목마다 굵게 네 걸음
-    dt:=least(el,14400)/4;
-    for i in 1..4 loop
-      update gm.meta set sim_at=m.last_step+(el*i/4)*interval '1 second';
-      for c in select id from gm.companies order by ord loop perform gm.step_one(c.id,dt); end loop;
+    dt:=least(el,14400)/4; -- 호출 하나가 3초 제한에 걸리지 않게 1초만 쓰고, 남은 종목은 다음 호출들이 이어서 채운다
+    for c in select id from gm.companies order by stepped_at loop
+      exit when clock_timestamp()-now()>interval '1 second';
+      for i in 1..4 loop
+        update gm.meta set sim_at=m.last_step+(el*i/4)*interval '1 second' where true;
+        perform gm.step_one(c.id,dt);
+      end loop;
     end loop;
   else
-    update gm.meta set sim_at=now();
+    update gm.meta set sim_at=now() where true;
     for c in (select id,stepped_at from gm.companies where id=p_focus) union (select id,stepped_at from gm.companies order by stepped_at limit 10) loop
       perform gm.step_one(c.id,greatest(1,least(60,extract(epoch from now()-c.stepped_at))));
     end loop;
   end if;
   dt:=least(el,14400);
   update gm.goods set ref_price=price,ref_day=gd where ref_day<>gd;
-  update gm.goods set fair=greatest(base*0.4,least(base*2.5,fair*(1+gm.rnd()*vol*sqrt(dt))+(base-fair)*(1-exp(-0.004*dt))));
-  update gm.goods set price=greatest(step,(round(fair/step)*step)::int),base=base+(case id when 'paper' then 120 when 'scrap' then 400 when 'copper' then 2400 when 'fan' then 2000 else 300 end-base)*(1-exp(-0.0005*dt));
+  update gm.goods set fair=greatest(base*0.4,least(base*2.5,fair*(1+gm.rnd()*vol*sqrt(dt))+(base-fair)*(1-exp(-0.004*dt)))) where true;
+  update gm.goods set price=greatest(step,(round(fair/step)*step)::int),base=base+(case id when 'paper' then 120 when 'scrap' then 400 when 'copper' then 2400 when 'fan' then 2000 else 300 end-base)*(1-exp(-0.0005*dt)) where true;
   for i in 1..(case when el>30 then 3 else 1 end) loop
     if random()<least(0.6,0.004*dt) then perform gm.event(); end if;
   end loop;
-  update gm.meta set last_step=now(),sim_at=now(),steps=steps+1,rev=rev+1;
+  update gm.meta set last_step=now(),sim_at=now(),steps=steps+1,rev=rev+1 where true;
   if (m.steps+1)%120=0 then
     delete from gm.trades where at<now()-interval '10 minutes';
     delete from gm.candles where t<now()-interval '6 hours';
@@ -373,7 +376,7 @@ do $$ declare f record; begin for f in select p.oid::regprocedure s from pg_proc
 create function gm.warmup(p_from int,p_to int) returns void language plpgsql set search_path='' as $$
 declare i int; c record; begin
   for i in reverse p_from..p_to loop
-    update gm.meta set sim_at=date_trunc('minute',now())-i*interval '1 minute';
+    update gm.meta set sim_at=date_trunc('minute',now())-i*interval '1 minute' where true;
     for c in select id from gm.companies order by ord loop perform gm.step_one(c.id,45); end loop;
     if i%15=0 then perform gm.event(); end if;
   end loop;
@@ -382,7 +385,7 @@ declare i int; c record; begin
       select cid,max(o) filter(where rn=45) o,max(h) filter(where rn<=45) hi,min(l) filter(where rn<=45) lo from (select *,row_number() over(partition by cid order by t desc) rn from gm.candles) q group by cid) x
       where x.cid=co.id and x.o is not null;
   end if;
-  update gm.companies set high=greatest(high,last_price),low=least(low,last_price);
-  update gm.meta set last_step=now(),sim_at=now();
+  update gm.companies set high=greatest(high,last_price),low=least(low,last_price) where true;
+  update gm.meta set last_step=now(),sim_at=now() where true;
 end $$;
 revoke all on function gm.warmup(int,int) from public;

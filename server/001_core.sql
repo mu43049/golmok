@@ -46,7 +46,7 @@ insert into gm.holdings(cid,pid,qty) values('saebyeok',1,4300),('saebyeok',2,570
 create function gm.day() returns bigint language sql stable set search_path='' as $$ select floor(extract(epoch from now())/14400)::bigint $$; -- 현실 4시간 = 1영업일
 create function gm.won(n bigint) returns text language sql immutable set search_path='' as $$ select trim(to_char(n,'999,999,999,999,990')) $$;
 create function gm.lock() returns void language sql set search_path='' as $$ select pg_advisory_xact_lock(7301) $$;
-create function gm.bump() returns void language sql set search_path='' as $$ update gm.meta set rev=rev+1 $$;
+create function gm.bump() returns void language sql set search_path='' as $$ update gm.meta set rev=rev+1 where true $$;
 create function gm.fail(m text) returns jsonb language sql immutable set search_path='' as $$ select jsonb_build_object('ok',false,'msg',m) $$;
 create function gm.news(b text) returns void language sql set search_path='' as $$ insert into gm.feed(kind,who,body) values('news','낭만경제일보',b) $$;
 create function gm.pay(p bigint,n bigint,r text) returns void language sql set search_path='' as $$
@@ -91,7 +91,7 @@ begin
       perform gm.pay(seller,net-rp,'주식 매도');
     end if;
   end if;
-  update gm.meta set tax=tax+tx;
+  update gm.meta set tax=tax+tx where true;
   insert into gm.trades(cid,price,qty,buyer,seller) values(c,pr,q,buyer,seller);
   update gm.companies set last_price=pr where id=c;
 end $$;
@@ -172,7 +172,7 @@ create function gm.tick() returns void language plpgsql set search_path='' as $$
 declare c gm.companies; h gm.holdings; f numeric; i int; b int; q int; d int; fee bigint; ratio numeric; left_ int;
 begin
   if (select last_tick from gm.meta)>now()-interval '60 seconds' then return; end if;
-  update gm.meta set last_tick=now();
+  update gm.meta set last_tick=now() where true;
   for h in select * from gm.holdings where (loan>0 or short_qty>0) order by cid,pid loop
     select * into c from gm.companies where id=h.cid;
     d:=floor(extract(epoch from now()-h.interest_at)/14400);
