@@ -15,4 +15,4 @@ for(const l of links){const [lk,ta]=l.split('@');if(lk){await p.evaluate(x=>{win
   if(t.includes('>')){const [a,z]=t.split('>').map(s=>s.split(',').map(Number));const e=(ty,x,y)=>cd.send('Input.dispatchTouchEvent',{type:ty,touchPoints:ty==='touchEnd'?[]:[{x:x*k,y:y*k}]});await e('touchStart',...a);for(let i=1;i<=8;i++){await e('touchMove',a[0]+(z[0]-a[0])*i/8,a[1]+(z[1]-a[1])*i/8);await p.waitForTimeout(30)}await e('touchEnd');await p.waitForTimeout(900);continue}
   const [x,y]=t.split(',').map(Number);await p.touchscreen.tap(x*k,y*k);await p.waitForTimeout(1500)}
  await p.screenshot({path:`/tmp/${tag}_${++n}.png`})}
-console.log('errs',sql('select fn,msg from gm.errs limit 5'));await b.close();process.exit(0);
+console.log('sfx',await p.evaluate(()=>window.gmSfxN));console.log('errs',sql('select fn,msg from gm.errs limit 5'));await b.close();process.exit(0);

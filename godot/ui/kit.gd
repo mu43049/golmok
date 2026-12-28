@@ -153,6 +153,7 @@ static func card_btn(parent: Node, cb: Callable, art: String = "jb_card", sep: i
 			else:
 				p.modulate = Color.WHITE
 				if e.global_position.distance_to(_down) < 26.0:
+					sfx("tap")
 					cb.call())
 	return c
 
@@ -434,10 +435,17 @@ static func _face(b: Button, normal: String, pressed: String, off: String, pad: 
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
 
+## 효과음(index.html의 gmSfx): tap coin win bad alert stamp slam
+static func sfx(n: String) -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.gmSfx&&gmSfx('%s')" % n, true)
+
+
 static func _wire(b: Button, cb: Callable) -> void:
 	b.button_down.connect(func(): _down = b.get_global_mouse_position())
 	b.pressed.connect(func():
 		if b.get_global_mouse_position().distance_to(_down) < 40.0:
+			sfx("tap")
 			cb.call(), CONNECT_DEFERRED)
 
 

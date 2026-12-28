@@ -20,7 +20,7 @@ func build(d: Dictionary) -> void:
 	var work: Array = d.get("work", [])
 	if d.get("ind") == null:
 		K.text(root, "회사가 있어야 입찰할 수 있어요.", 34, K.ORANGE, "b")
-		K.btn(root, "창업하기", go.bind("company"), "gold", true)
+		K.btn(root, "창업하기", go.bind("company:found"), "gold", true)
 	else:
 		var hold := work.size() + ours.filter(func(x): return x["mine"] == true).size()
 		K.section(root, "우리 업종 일감", "맡은 일 %d / 3" % hold)

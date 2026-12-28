@@ -15,7 +15,7 @@ begin
 end $$;
 
 -- 있던 함수의 한 부분만 바꾼다. 바꿀 곳이 없으면 멈춘다
-create function pg_temp.patch(f text,a text,b text) returns void language plpgsql as $$
+create or replace function pg_temp.patch(f text,a text,b text) returns void language plpgsql as $$
 declare s text; begin select pg_get_functiondef(f::regprocedure) into s; if position(a in s)=0 then raise exception 'patch % : %',f,a; end if; execute replace(s,a,b); end $$;
 select pg_temp.patch('gm.drop_job(bigint,text)','if x.pid is not null and x.accrued>=1 then perform gm.pay(x.pid,trunc(x.accrued)::bigint,''정산 급여''); end if;','perform gm.wage_in(j);');
 select pg_temp.patch('gm.firm_tick(bigint)','x.m_net:=x.m_net+(r.rev-r.cost)*dt;','for j in select * from gm.jobs where firm=f and pid is not null loop perform gm.wage_in(j.id); end loop; x.m_net:=x.m_net+(r.rev-r.cost)*dt;');

@@ -1,7 +1,7 @@
 extends "res://ui/page.gd"
 ## 홈: 내 사무실(사장) 또는 내 자리(월급쟁이), 초당 버는 돈, 지금 벌어지는 일, 내 종목
 
-const EV := {"offer": ["협상", K.GOLD, "ji_contract"], "bid": ["수주 입찰", K.GREEN, "ji_bid"], "vote": ["주주총회", K.BLUE, "ji_vote"], "ipo": ["공모주 청약", K.PURPLE, "ji_invest"], "earning": ["실적 발표", K.GOLD, "ji_news"], "auction": ["경매", K.RED, "ji_gavel"]}
+const EV := {"offer": ["협상", K.GOLD, "ji_contract"], "bid": ["수주 입찰", K.GREEN, "ji_bid"], "vote": ["주주총회", K.BLUE, "ji_vote"], "ipo": ["공모주 청약", K.PURPLE, "ji_invest"], "earning": ["실적 발표", K.GOLD, "ji_news"], "auction": ["경매", K.RED, "ji_gavel"], "work": ["업무", K.GOLD, "ji_time"], "fight": ["경영권 싸움", K.RED, "ji_alert"], "city": ["도시 사건", K.ORANGE, "ji_alert"], "union": ["노조", K.ORANGE, "ji_st_sales"], "deal": ["거래", K.GREEN, "ji_cash"], "play": ["놀이", K.PURPLE, "ji_star"]}
 
 var place := "work"
 
@@ -50,7 +50,7 @@ func build(d: Dictionary) -> void:
 		K.text(c, "능력치에 맞는 회사를 골라 입사하거나, 돈을 모아 창업하세요.", 31, K.SOFT, "r", true)
 		var r := K.row(c)
 		K.btn(r, "회사 고르기", go.bind("jobs"), "gold", true)
-		K.btn(r, "창업하기", go.bind("company"), "dark", true)
+		K.btn(r, "창업하기", go.bind("company:found"), "dark", true)
 	var rent := K.card_btn(root, go.bind("life"), "jb_card", 0, Vector4(30, 18, 30, 22))
 	var rr := K.row(rent)
 	K.icon(rr, "ji_estate", 52)
@@ -59,7 +59,7 @@ func build(d: Dictionary) -> void:
 		K.text(rr, "밀림 %d/3" % int(h["miss"]), 30, K.RED, "b")
 	K.timer(rr, int(d.get("month_left", 0)), 32, K.ORANGE, "%s 뒤")
 	K.section(root, "지금 벌어지는 일", "접속 %d명" % int(rk.get("online", 0)), K.GREEN)
-	var evs: Array = d.get("events", [])
+	var evs: Array = d.get("more", []) + d.get("events", [])
 	if evs.is_empty():
 		K.text(root, "잠잠해요. 곧 뭔가 터질 거예요.", 32, K.DIM)
 	for e in evs:
@@ -73,7 +73,7 @@ func build(d: Dictionary) -> void:
 		if int(e["left"]) >= 0:
 			K.timer(r, int(e["left"]), 34, t[1])
 		else:
-			K.text(r, "답하기", 34, t[1], "b")
+			K.text(r, "답하기" if e["kind"] == "offer" else "가기", 34, t[1], "b")
 	var hs: Array = g.holdings()
 	if not hs.is_empty():
 		K.section(root, "내 종목")
@@ -104,8 +104,12 @@ func build(d: Dictionary) -> void:
 			K.text(r, n["body"], 30, K.SOFT, "r", true)
 			K.text(r, K.ago(int(n["ago"])), 26, K.DIM)
 	var o := K.row(root)
-	K.btn(o, "나가기(로그아웃)", func(): g.logout(), "dark", true, 30, 90)
-	K.btn(o, "환생 (처음부터)", reborn, "red", true, 30, 90)
+	K.btn(o, "로그아웃", func(): g.logout(), "dark", true, 30, 90)
+	var mute: bool = g.pref("mute") == "1"
+	K.btn(o, "소리 켜기" if mute else "소리 끄기", func():
+		g.pref("mute", "0" if mute else "1")
+		redraw(), "dark", true, 30, 90)
+	K.btn(o, "환생", reborn, "red", true, 30, 90)
 
 
 func _scene(d: Dictionary, firm: Variant, job: Variant, h: Dictionary) -> void:
@@ -199,7 +203,7 @@ func _firm(f: Dictionary) -> void:
 
 
 func _job(j: Dictionary) -> void:
-	var c := K.card_btn(root, go.bind("jobs"), "jb_card", 14)
+	var c := K.card_btn(root, go.bind("work"), "jb_card", 14)
 	var r := K.row(c)
 	var v := K.col(r, 0)
 	K.text(v, "월급 (초마다 통장으로)", 28, K.DIM)

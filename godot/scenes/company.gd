@@ -289,12 +289,16 @@ func _person(s: Dictionary) -> void:
 	elif s.get("trait") != null:
 		t += " · " + str(s["trait"])
 	K.text(v, t, 28, K.DIM, "r", true)
+	if int(s.get("slack", 0)) > 0:
+		K.btn(r, "딴짓 잡기 %d" % int(s["slack"]), func(): act("work", {"act": "catch", "id": int(s["id"])}), "red", false, 34, 104)
+	elif s["user"] and s.get("need") != null and int(s.get("pts", 0)) >= int(s["need"]):
+		K.btn(r, "승진", func(): act("work", {"act": "promote", "id": int(s["id"])}), "gold", false, 34, 104)
 	K.btn(r, "해고", _fire.bind(s), "dark", false, 32, 92)
 	var gr := K.grid(c, 3, 10)
 	K.tile(gr, "버는 돈", "초당 +%s" % K.won(s["makes"]), K.GOLD, 31)
 	K.tile(gr, "나가는 돈", "초당 -%s" % K.won(s["costs"]), K.BLUE, 31)
 	K.tile(gr, "남기는 돈", "초당 %s%s" % ["+" if gain > 0 else "", K.won(gain)], K.tone(gain), 31)
-	K.text(c, "월 %s + 성과급 %d%%" % [K.short(s["wage"]), int(s["bonus"])], 28, K.DIM)
+	K.text(c, "월 %s + 성과급 %d%%%s" % [K.short(s["wage"]), int(s["bonus"]), " · 승진 점수 %d / %d" % [int(s["pts"]), int(s["need"])] if s["user"] and s.get("need") != null else ""], 28, K.DIM)
 
 
 func _fire(s: Dictionary) -> void:

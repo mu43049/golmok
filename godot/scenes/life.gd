@@ -201,7 +201,7 @@ func _job() -> void:
 		K.tile(gr, "월 기본급", K.short(job["wage"]))
 		K.tile(gr, "성과급", "%d%%" % int(job["bonus"]))
 		K.tile(gr, "계약", "%d달 남음" % int(job["ends_in"]) if job.get("ends_in") != null else "정규직")
-		K.btn(c, "회사 보기, 이직", go.bind("jobs"), "gold", true)
+		K.btn(c, "내 책상으로", go.bind("work"), "gold", true)
 	elif not firm.is_empty():
 		var c := K.card(root, "jb_card", 12)
 		K.text(c, "%s 대표" % firm["name"], 44, K.WHITE, "k")
@@ -213,5 +213,5 @@ func _job() -> void:
 		K.text(c, "능력치에 맞는 회사를 고르거나 직접 회사를 차리세요.", 31, K.SOFT, "r", true)
 		var r := K.row(c)
 		K.btn(r, "회사 고르기", go.bind("jobs"), "gold", true)
-		K.btn(r, "창업하기", go.bind("company"), "dark", true)
+		K.btn(r, "창업하기", go.bind("company:found"), "dark", true)
 	_street()

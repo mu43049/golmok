@@ -100,6 +100,7 @@ func _logo() -> void:
 	tw.tween_property(l, "modulate:a", 1.0, 0.08)
 	tw.parallel().tween_property(l, "scale", Vector2.ONE, 0.26).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN)
 	tw.tween_callback(_shake)
+	tw.tween_callback(K.sfx.bind("slam"))
 	tw.tween_property(glow, "modulate:a", 1.0, 0.06)
 	tw.tween_property(glow, "modulate:a", 0.28, 0.9)
 	tw.parallel().tween_property(s, "modulate:a", 1.0, 0.5)

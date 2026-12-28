@@ -33,9 +33,15 @@ q('ask').firstElementChild.addEventListener('submit',e=>{e.preventDefault();cons
 for(const k of ['keydown','keyup','keypress','touchstart','touchend','touchmove','mousedown','mouseup','pointerdown','pointerup','input','compositionstart','compositionend'])q('ask').addEventListener(k,e=>e.stopPropagation());
 document.addEventListener('focusin',e=>{if(on&&!q('ask').contains(e.target))(q('i0')||q('ao')).focus()})})();
 
+// 효과음: 파일 없이 바로 만든다. 폰은 첫 터치 뒤에만 소리가 난다
+(()=>{let A;const on=()=>{try{A=A||new(window.AudioContext||webkitAudioContext)();if(A.state==='suspended')A.resume()}catch(e){}};for(const k of ['touchend','pointerup','click'])window.addEventListener(k,on,{capture:true,passive:true});
+const T=(f,t,d,v,ty,f2)=>{const o=A.createOscillator(),g=A.createGain(),n=A.currentTime+t;o.type=ty||'sine';o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.005);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(A.destination);o.start(n);o.stop(n+d+.02)};
+const N=(t,d,v,fr)=>{const b=A.createBuffer(1,A.sampleRate*d,A.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**2;const s=A.createBufferSource(),g=A.createGain(),q=A.createBiquadFilter();q.type='lowpass';q.frequency.value=fr;s.buffer=b;g.gain.value=v;s.connect(q).connect(g).connect(A.destination);s.start(A.currentTime+t)};
+const S={tap:()=>{T(620,0,.05,.06,'triangle',420)},ok:()=>{T(660,0,.09,.08,'triangle');T(880,.07,.13,.08,'triangle')},bad:()=>{T(260,0,.16,.1,'sawtooth',170);T(180,.13,.24,.09,'sawtooth',110)},coin:()=>{T(1180,0,.07,.05,'square');T(1570,.06,.28,.04,'square');T(2350,.1,.2,.03)},alert:()=>{T(880,0,.1,.09,'triangle');T(1170,.11,.16,.09,'triangle')},win:()=>{[523,659,784,1047].forEach((f,i)=>T(f,i*.09,.3,.1,'triangle'));T(1568,.36,.5,.05)},stamp:()=>{T(140,0,.14,.3,'sine',55);N(0,.09,.35,900)},slam:()=>{T(110,0,.5,.45,'sine',34);N(0,.35,.5,1400);T(1318,.05,.9,.03,'triangle')}};
+let last=0;window.gmSfx=n=>{try{if(!A||A.state!=='running'||localStorage.getItem('jibun_mute')==='1')return;const t=performance.now();if(n==='tap'&&t-last<60)return;last=t;S[n]&&S[n]();window.gmSfxN=(window.gmSfxN||0)+1}catch(e){}}})();
 if(devicePixelRatio>2)Object.defineProperty(window,'devicePixelRatio',{get:()=>2,configurable:true});
 const $=i=>document.getElementById(i);
-new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:'golmok',emscriptenPoolSize:8,godotPoolSize:4,focusCanvas:true,gdextensionLibs:[],fileSizes:{'golmok.pck':10798272,'golmok.wasm':38034280}})
+new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:'golmok',emscriptenPoolSize:8,godotPoolSize:4,focusCanvas:true,gdextensionLibs:[],fileSizes:{'golmok.pck':13101600,'golmok.wasm':38034280}})
 .startGame({onProgress:(a,b)=>{if(b)$('fill').style.width=Math.min(100,a/b*100)+'%';if(b&&a>=b)$('msg').textContent='여는 중이에요'}})
 .then(()=>{$('load').style.opacity=0;setTimeout(()=>$('load').remove(),400)},e=>{$('msg').textContent='열지 못했어요. 새로고침해 주세요. ('+e+')'});
 document.addEventListener('contextmenu',e=>e.preventDefault());

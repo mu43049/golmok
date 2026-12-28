@@ -13,10 +13,14 @@ const PAGES := {
 	"invest": ["invest", "invest"], "stock": ["stock2", "invest"], "futures": ["futures", "invest"], "ipo": ["ipo", "invest"], "estate": ["estate", "estate"],
 	"company": ["company", "company"], "bids": ["bids", "company"], "meeting": ["meeting2", "company"], "messenger": ["messenger", "home"], "dm": ["dm", "home"],
 	"bank": ["bank", "home"], "news": ["news2", "home"], "rank": ["rank", "home"], "profile": ["profile", "home"], "all": ["all", "home"], "setup": ["setup", ""],
+	"work": ["work", "company"],
+	"tender": ["tender", "company"], "merge": ["merge", "company"], "capital": ["capital", "company"], "union": ["union", "company"], "supply": ["supply", "company"], "branch": ["branch", "company"], "patent": ["patent", "company"], "option": ["option", "company"],
+	"flea": ["flea", "life"], "resell": ["resell", "life"], "delivery": ["delivery", "life"], "alba": ["alba", "life"], "miner": ["miner", "invest"], "index": ["index", "invest"], "loans": ["loans", "home"], "lend": ["lend", "invest"],
+	"lotto": ["lotto", "home"], "predict": ["predict", "home"], "map": ["map", "estate"], "season": ["season", "estate"], "city": ["city", "home"],
 }
 
 ## 알림 글에 이 말이 있으면 띄울 효과 그림
-const FX := [["fx_win", ["낙찰!", "일감을 땄어요", "상장 완료", "대표가 됐어요", "승진했어요"]], ["fx_lose", ["강제 청산", "퇴거됐어요", "밀려났어요", "망쳤어요"]], ["fx_money", ["월급으로", "배당 ", "벌었어요"]], ["fx_stamp_sign", ["서명했어요"]]]
+const FX := [["fx_win", ["낙찰!", "일감을 땄어요", "상장 완료", "대표가 됐어요", "승진했어요", "이달의 사원이 됐어요"]], ["fx_lose", ["강제 청산", "퇴거됐어요", "밀려났어요", "망쳤어요", "딴짓을 잡았어요", "딴짓을 일러바쳤어요"]], ["fx_money", ["월급으로", "배당 ", "벌었어요"]], ["fx_stamp_sign", ["서명했어요"]]]
 
 var g: Node
 var bg: TextureRect
@@ -127,6 +131,8 @@ func open(link: String) -> void:
 	if link == "":
 		return
 	on_title = false
+	if link == "company" and g.me().get("path") == "employee":  # 회사원의 "회사" 칸은 내 책상
+		link = "work"
 	if link == "back":
 		link = "home"
 		if history.size() > 0:
@@ -168,6 +174,7 @@ func open(link: String) -> void:
 
 
 func say(msg: String, good: bool = true, link: String = "") -> void:
+	K.sfx("alert" if link != "" else ("ok" if good else "bad"))
 	while toasts.get_child_count() > 2:
 		var o := toasts.get_child(0)
 		toasts.remove_child(o)
@@ -227,6 +234,7 @@ func _notes(ns: Array) -> void:
 
 ## 가운데에 크게 터졌다 사라지는 그림
 func burst(n: String) -> void:
+	K.sfx({"fx_win": "win", "fx_lose": "bad", "fx_money": "coin"}.get(n, "stamp"))
 	var r := TextureRect.new()
 	r.texture = Art.tex(n)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
