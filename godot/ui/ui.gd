@@ -56,11 +56,17 @@ static func background(parent: Control, art_name: String) -> TextureRect:
 	r.texture = Art.tex(art_name)
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	r.position = Vector2.ZERO
-	r.size = Vector2(1080, 1920)
+	fit_background(r, parent)
+	r.add_to_group("full_bg")
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(r)
 	return r
+
+
+## 배경은 1080×1920 칸을 넘어 실제 화면 전체를 덮는다.
+static func fit_background(r: Control, parent: Control) -> void:
+	r.position = -parent.global_position
+	r.size = parent.get_viewport_rect().size
 
 
 ## 비율을 지키는 그림(캐릭터, 아이콘, 소품)

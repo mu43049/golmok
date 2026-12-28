@@ -21,6 +21,7 @@ var g: Node
 var content: Control
 var hud: Control
 var tabbar: Control
+var tab_back: Control
 var cash_label: Label
 var rank_label: Label
 var tab_marks: Array = []
@@ -36,10 +37,25 @@ func _ready() -> void:
 	add_child(content)
 	_build_hud()
 	_build_tabbar()
+	get_viewport().size_changed.connect(_layout)
+	_layout()
 	if g != null and g.has_signal("changed"):
 		g.changed.connect(_refresh)
 	show_tab("street")
 	_refresh()
+
+
+## 1080×1920 칸을 화면 가운데에 두고, 탭은 화면 맨 아래에 붙인다.
+func _layout() -> void:
+	var v := get_viewport_rect().size
+	var o := ((v - Vector2(1080, 1920)) / 2.0).max(Vector2.ZERO).floor()
+	content.position = o
+	hud.position = Vector2(o.x, floorf(o.y * 0.3))
+	tabbar.position = Vector2(o.x, v.y - TAB_H)
+	tab_back.position = Vector2(-o.x, 0)
+	tab_back.size = Vector2(v.x, TAB_H) / tab_back.scale
+	for r in get_tree().get_nodes_in_group("full_bg"):
+		UI.fit_background(r, r.get_parent())
 
 
 func _build_hud() -> void:
@@ -56,7 +72,7 @@ func _build_tabbar() -> void:
 	tabbar.position = Vector2(0, 1920 - TAB_H)
 	tabbar.size = Vector2(1080, TAB_H)
 	add_child(tabbar)
-	UI.panel(tabbar, "ui_tabbar", Vector2.ZERO, Vector2(1080, TAB_H), 24)
+	tab_back = UI.panel(tabbar, "ui_tabbar", Vector2.ZERO, Vector2(1080, TAB_H), 24)
 	var w := 1080.0 / TABS.size()
 	for i in TABS.size():
 		var t: Dictionary = TABS[i]
@@ -69,7 +85,7 @@ func _build_tabbar() -> void:
 		UI.image(b, t["icon"], Vector2((w - 96) / 2.0, 14), Vector2(96, 96))
 		var l := UI.label(b, t["label"], Vector2(0, 112), Vector2(w, 54), 36, UI.CREAM)
 		tab_marks.append(l)
-		b.pressed.connect(show_tab.bind(t["id"]))
+		b.pressed.connect(show_tab.bind(t["id"]), CONNECT_DEFERRED)
 
 
 func show_tab(id: String) -> void:
@@ -83,8 +99,8 @@ func show_tab(id: String) -> void:
 	match id:
 		"street":
 			screen = Street.new()
-			screen.start_scavenge.connect(_open_scavenge)
-			screen.open_stock.connect(show_tab.bind("stock"))
+			screen.start_scavenge.connect(_open_scavenge, CONNECT_DEFERRED)
+			screen.open_stock.connect(show_tab.bind("stock"), CONNECT_DEFERRED)
 		"stock":
 			screen = Stock.new()
 		"vote":
@@ -110,7 +126,7 @@ func _open_scavenge() -> void:
 	hud.visible = false
 	var s := Scavenge.new()
 	s.size = Vector2(1080, 1920)
-	s.finished.connect(func(): show_tab("street"))
+	s.finished.connect(show_tab.bind("street"), CONNECT_DEFERRED)
 	content.add_child(s)
 
 

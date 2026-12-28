@@ -16,8 +16,9 @@ func _ready() -> void:
 	# 주인공은 가게 앞 도로 위에 선다(배경 그림의 빈 도로 구간).
 	UI.image(self, "ch_player_walk_cart", Vector2(290, 1010), Vector2(480, 480))
 	# 오늘 고물 시세
-	UI.panel(self, "ui_panel_dark", Vector2(40, 190), Vector2(1000, 96), 40)
-	price_label = UI.label(self, "", Vector2(60, 190), Vector2(960, 96), 38, UI.CREAM)
+	var top := 190.0 - floorf(global_position.y * 0.7)  # 긴 화면에서는 위쪽 정보 줄을 따라 올라간다
+	UI.panel(self, "ui_panel_dark", Vector2(40, top), Vector2(1000, 96), 40)
+	price_label = UI.label(self, "", Vector2(60, top), Vector2(960, 96), 38, UI.CREAM)
 	# 가게를 누르면 그 회사의 증권 화면이 열린다(거리에서 종목으로).
 	var shop := TextureButton.new()
 	shop.position = Vector2(170, 330)
