@@ -193,7 +193,7 @@ begin
     update gm.players set rent_miss=rent_miss+1,credit=greatest(100,credit-40) where id=p returning * into x;
     perform gm.note(p,'home','월세가 밀렸어요. ('||x.rent_miss||' / 3)','life');
     if x.rent_miss>=3 and x.home>1 then
-      perform gm.pay(p,x.home_deposit,'보증금 반환'); update gm.players set home=1,home_deposit=0,rent_miss=0,landlord=null where id=p;
+      perform gm.pay(p,x.home_deposit,'보증금 반환'); update gm.players set home=1,home_deposit=0,rent_miss=0,landlord=null,bld=null where id=p;
       perform gm.note(p,'home','퇴거됐어요. 원룸으로 돌아왔어요.','life');
     end if;
   end if;
@@ -497,7 +497,7 @@ declare x gm.players; n int:=(p->>'n')::int; h record; d bigint;
 begin
   select * into x from gm.players where id=me for update; if n is null or n not between 1 and 6 or n=x.home then return gm.fail('옮길 집을 골라 주세요.'); end if; select * into h from gm.home_t(n);
   d:=h.dep-x.home_deposit; if gm.free_cash(me)<greatest(0,d) then return gm.fail('보증금 '||gm.won2(d)||'이 더 필요해요.'); end if;
-  if d<>0 then perform gm.pay(me,-d,'보증금'); end if; update gm.players set home=n,home_deposit=h.dep,landlord=null,rent_miss=0 where id=me;
+  if d<>0 then perform gm.pay(me,-d,'보증금'); end if; update gm.players set home=n,home_deposit=h.dep,landlord=null,bld=null,rent_miss=0 where id=me;
   if n>=4 then perform gm.news(x.name||', '||h.name||'(으)로 이사했다.'); end if; return gm.ok(h.name||'(으)로 이사했어요.');
 end $$;
 
@@ -511,7 +511,7 @@ begin
   if a='bankrupt' then
     if x.loan=0 or gm.worth(me)>0 then return gm.fail('빚이 재산보다 많을 때만 신청할 수 있어요.'); end if;
     f:=gm.my_firm(me); if f.id is not null and f.cid is null then update gm.firms set vault=0,deposit=0 where id=f.id; perform gm.do_firm(me,'{"act":"close"}'); end if;
-    update gm.players set cash=0,loan=0,deposit=0,credit=200,home=1,home_deposit=0,landlord=null,rent_miss=0 where id=me; perform gm.news(x.name||', 개인회생 신청. 바닥에서 다시 시작한다.');
+    update gm.players set cash=0,loan=0,deposit=0,credit=200,home=1,home_deposit=0,landlord=null,bld=null,rent_miss=0 where id=me; perform gm.news(x.name||', 개인회생 신청. 바닥에서 다시 시작한다.');
     return gm.ok('빚이 사라졌어요. 밑바닥 일로 다시 시작할 수 있어요.');
   end if;
   if n is null or n<=0 then return gm.fail('금액을 확인해 주세요.'); end if;

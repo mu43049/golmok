@@ -1,9 +1,9 @@
 extends Control
-## 첫 화면. 처음 시작(이름 만들기)과 이어 하기.
+## 첫 화면. 새로 시작과 이어 하기.
 
-signal entered
+signal toast(msg: String, good: bool)
 
-const UI = preload("res://ui/ui.gd")
+const K = preload("res://ui/kit.gd")
 const Form = preload("res://ui/form.gd")
 
 var g: Node
@@ -12,18 +12,34 @@ var busy := false
 
 
 func _ready() -> void:
-	g = UI.game(self)
-	UI.background(self, "bg_title")
-	if UI.Art.has("logo_golmok"):
-		UI.image(self, "logo_golmok", Vector2(90, 130), Vector2(900, 450))
-		UI.image(self, "logo_sub", Vector2(240, 560), Vector2(600, 100))
+	g = get_node("/root/Game")
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 60
+	v.offset_right = -60
+	v.offset_top = 150
+	v.offset_bottom = -150
+	v.add_theme_constant_override("separation", 16)
+	add_child(v)
+	if K.has_art("logo_jibun"):
+		var l := K.icon(v, "logo_jibun", 440)
+		l.size_flags_horizontal = Control.SIZE_FILL
 	else:
-		UI.panel(self, "ui_panel_dark", Vector2(190, 90), Vector2(700, 230))
-		UI.label(self, "골목상장", Vector2(190, 100), Vector2(700, 140), 116, UI.YELLOW)
-		UI.label(self, "폐지에서 주주총회까지", Vector2(190, 236), Vector2(700, 60), 42, UI.CREAM)
-	msg = UI.label(self, "", Vector2(60, 1440), Vector2(960, 90), 42, UI.YELLOW, HORIZONTAL_ALIGNMENT_CENTER, 12)
-	UI.button(self, "ui_btn_orange", "처음 시작", Vector2(70, 1550), Vector2(460, 165), 64).pressed.connect(_go.bind(true))
-	UI.button(self, "ui_btn_blue", "이어 하기", Vector2(550, 1550), Vector2(460, 165), 64).pressed.connect(_go.bind(false))
+		var t := K.text(v, "지분전쟁", 190, K.GOLD, "k", false, HORIZONTAL_ALIGNMENT_CENTER)
+		t.add_theme_constant_override("outline_size", 26)
+		t.add_theme_color_override("font_outline_color", K.DARK)
+	var s := K.text(v, "사장이냐 사원이냐. 결국 지분이다.", 40, K.WHITE, "b", false, HORIZONTAL_ALIGNMENT_CENTER)
+	s.add_theme_constant_override("outline_size", 14)
+	s.add_theme_color_override("font_outline_color", K.DARK)
+	var sp := Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(sp)
+	msg = K.text(v, "", 36, K.GOLD, "b", true, HORIZONTAL_ALIGNMENT_CENTER)
+	msg.add_theme_constant_override("outline_size", 14)
+	msg.add_theme_color_override("font_outline_color", K.DARK)
+	var r := K.row(v, 20)
+	K.btn(r, "새로 시작", _go.bind(true), "gold", true, 46, 150)
+	K.btn(r, "이어 하기", _go.bind(false), "blue", true, 46, 150)
 
 
 func _go(is_new: bool) -> void:
@@ -32,10 +48,9 @@ func _go(is_new: bool) -> void:
 	busy = true
 	var a: PackedStringArray = await Form.ask(self, "join" if is_new else "login")
 	if a.size() == 2:
-		msg.text = "골목으로 가는 중"
+		msg.text = "들어가는 중"
 		var d: Dictionary = await g.enter(is_new, a[0], a[1])
-		if bool(d.get("ok", false)):
-			entered.emit()
+		if not is_inside_tree():
 			return
-		msg.text = str(d.get("msg", ""))
+		msg.text = "" if bool(d.get("ok", false)) else str(d.get("msg", ""))
 	busy = false

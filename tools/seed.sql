@@ -1,0 +1,21 @@
+-- 시험용 유저 넷: 한사장(IT 회사, 직원 있음), 민사원(한사장네 직원), 박대표(건물주), 최백수(구직 중)
+create temp table u(n text,t text); insert into u select n,public.gm_join(n,'pass123')->>'token' from unnest('{한사장,민사원,박대표,최백수}'::text[]) n;
+create function pg_temp.d(n_ text,f text,p jsonb) returns jsonb language sql as $$ select public.gm_do((select t from u where n=n_),f,p) $$;
+select pg_temp.d('한사장','setup','{"stats":{"dev":8,"sales":4,"craft":0,"num":4,"talk":3,"body":1},"passive":"sense","path":"founder","firm":"한소프트","ind":"it"}');
+select pg_temp.d('박대표','setup','{"stats":{"dev":2,"sales":4,"craft":7,"num":2,"talk":1,"body":4},"passive":"network","path":"founder","firm":"박건설","ind":"build"}');
+select pg_temp.d('민사원','setup','{"stats":{"dev":8,"sales":4,"craft":0,"num":4,"talk":3,"body":1},"passive":"worker","path":"employee"}');
+select pg_temp.d('최백수','setup','{"stats":{"dev":2,"sales":3,"craft":5,"num":4,"talk":3,"body":3},"passive":"heart","path":"employee"}');
+select pg_temp.d('한사장','offer','{"to":"민사원","terms":{"wage":1900000,"bonus":10,"stock":20,"title":1,"months":3,"fee":500000}}'); select pg_temp.d('민사원','offer_act','{"id":1,"act":"accept"}');
+update gm.players set cash=cash+60000000 where name in('한사장','박대표'); update gm.players set cash=3000000 where name in('민사원','최백수');
+select pg_temp.d('한사장','firm','{"act":"inject","amount":12000000}'); select pg_temp.d('한사장','firm','{"act":"office","n":2}'); select pg_temp.d('한사장','firm','{"act":"apps"}'); select pg_temp.d('한사장','firm','{"act":"hire","n":0}'); select pg_temp.d('한사장','firm','{"act":"equip"}');
+select pg_temp.d('최백수','offer','{"cid":"saebyeok"}'); select pg_temp.d('최백수','offer','{"firm":1,"terms":{"wage":2000000,"bonus":20,"stock":10}}'); select pg_temp.d('박대표','offer','{"to":"민사원","terms":{"wage":2300000,"bonus":20}}');
+update gm.buildings set owner=(select id from gm.players where name='박대표'),bought=75000000,bought_at=now(),npc=1,month=gm.day() where id=8; select pg_temp.d('민사원','estate','{"act":"rent_in","id":8}');
+insert into gm.projects(ind,client,title,budget,need,closes) values('it','한강전자','앱 개편',5000000,12,now()+interval '20 minutes'),('build','든든은행','창고 신축',9000000,8,now()+interval '20 minutes'),('it','묵직제철','서버 이전',3200000,20,now()+interval '9 minutes');
+select pg_temp.d('한사장','bid','{"id":1,"price":4600000}');
+insert into gm.auctions(kind,bld,title,value,start,lim,closes) values('court',7,'신도시 원룸 건물',60000000,42000000,1,now()+interval '15 minutes'); insert into gm.auctions(kind,title,data,value,start,lim,closes) values('storage','은퇴한 수집가의 창고','{"items":[{"n":"빈티지 타자기","v":710000},{"n":"낡은 기타","v":300000},{"n":"도자기","v":900000}],"peek":{},"lo":1360000,"hi":2270000}',1910000,470000,1,now()+interval '12 minutes');
+select pg_temp.d('박대표','estate','{"act":"bid","id":1,"amount":45000000}');
+insert into gm.earnings(cid,good,hint,at) select id,true,true,now()+interval '10 minutes' from gm.companies where kind='stock' order by ord offset 3 limit 2;
+insert into gm.rumors(cid,good,body,truth,ends) values('gimbap',false,'대규모 리콜 들어간대',true,now()+interval '10 minutes'),('ramyun',true,'큰 계약 따냈다던데',false,now()+interval '10 minutes');
+select public.gm_order((select t from u where n='한사장'),'saebyeok','buy',(select last_price+5*tick from gm.companies where id='saebyeok'),300,'cash'); select pg_temp.d('한사장','fut',jsonb_build_object('cid',(select id from gm.companies where kind='coin' order by ord limit 1),'side','short','lev',5,'margin',1200000));
+select public.gm_propose((select t from u where n='한사장'),'saebyeok'); select pg_temp.d('한사장','vote','{"act":"pledge","cid":"saebyeok","body":"배당을 두 배로 올리고 직원에게 주식을 주겠다"}');
+select pg_temp.d('민사원','dm','{"to":"한사장","body":"사장님 연봉 얘기 좀요"}'); select pg_temp.d('한사장','bank','{"act":"borrow","amount":2000000}');

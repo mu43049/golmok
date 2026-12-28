@@ -4,6 +4,7 @@ extends Node
 
 signal changed
 signal logged_out
+signal bell(note: Dictionary)
 
 const URL := "https://llbaxqescgbwaihrirjh.supabase.co"
 const KEY := "sb_publishable_TFoNeiPlDPjqu0dkXIR7hw_VkEx-uIg"
@@ -23,6 +24,11 @@ var _closes_ms := 0
 var _polls := 0
 var _want_full := true
 var last_error := ""
+var view := ""        # 지금 화면 이름(gm_sync의 p_view)
+var view_arg := ""
+var data: Dictionary = {}   # 그 화면의 값
+var data_view := ""
+var data_arg := ""
 
 
 func _ready() -> void:
@@ -106,7 +112,7 @@ func pull() -> void:
 	var asked := focus
 	var full := _want_full or _polls % FULL_EVERY == 0
 	_polls += 1
-	var d: Dictionary = await rpc_call("gm_state", {"p_token": token, "p_focus": focus, "p_full": full})
+	var d: Dictionary = await rpc_call("gm_sync", {"p_token": token, "p_focus": focus, "p_full": full, "p_view": view, "p_arg": view_arg})
 	_busy = false
 	_wait = POLL
 	if used != token or not bool(d.get("ok", false)):
@@ -119,11 +125,34 @@ func pull() -> void:
 	for k: String in d.keys():
 		if k == "focus" and asked != focus:
 			continue  # 그 사이 다른 종목으로 바꿨으면 옛 종목 값은 버린다
+		if k == "view" or k == "arg" or k == "data":
+			continue
 		state[k] = d[k]
 	if d.has("vote") and d["vote"] is Dictionary:
 		_closes_ms = Time.get_ticks_msec() + int(d["vote"].get("closes_in", 0)) * 1000
+	if d.get("data") is Dictionary and str(d.get("view")) == view and str(d.get("arg")) == view_arg:
+		data = d["data"]
+		data_view = view
+		data_arg = view_arg
 	ready_state = true
 	changed.emit()
+
+
+## 화면을 바꾸면 부른다. 새 화면의 값을 바로 받아 온다.
+func set_view(v: String, arg: String = "") -> void:
+	view = v
+	view_arg = arg
+	data_view = "?"
+	if token != "" and v != "":
+		pull()
+
+
+## 서버에 행동을 보낸다. 끝나면 화면 값을 새로 받는다.
+func act(fn: String, p: Dictionary = {}) -> Dictionary:
+	var d: Dictionary = await rpc_call("gm_do", {"p_token": token, "p_fn": fn, "p": p})
+	_want_full = true
+	await pull()
+	return d
 
 
 func enter(is_new: bool, nm: String, pw: String) -> Dictionary:
@@ -134,7 +163,7 @@ func enter(is_new: bool, nm: String, pw: String) -> Dictionary:
 		_save_token(str(d["token"]))
 		await pull()
 		if not ready_state:  # 들어왔는데 첫 상태를 못 받았다. 멈춘 화면으로 두지 않고 이유를 보여 준다
-			return {"ok": false, "msg": last_error if last_error != "" else "골목 소식을 받지 못했어요. 다시 해 주세요."}
+			return {"ok": false, "msg": last_error if last_error != "" else "소식을 받지 못했어요. 다시 해 주세요."}
 	return d
 
 
@@ -215,6 +244,10 @@ func vote_seconds() -> int:
 ## {list:[{rank,name,net_worth,online,me}], mine, count, online}
 func ranking() -> Dictionary:
 	return state.get("ranking", {})
+
+
+func chats() -> Array:
+	return state.get("chat", [])
 
 
 func feed() -> Array:
