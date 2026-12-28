@@ -41,7 +41,7 @@ const S={tap:()=>{T(620,0,.05,.06,'triangle',420)},ok:()=>{T(660,0,.09,.08,'tria
 let last=0;window.gmSfx=n=>{try{if(!A||A.state!=='running'||localStorage.getItem('jibun_mute')==='1')return;const t=performance.now();if(n==='tap'&&t-last<60)return;last=t;S[n]&&S[n]();window.gmSfxN=(window.gmSfxN||0)+1}catch(e){}}})();
 if(devicePixelRatio>2)Object.defineProperty(window,'devicePixelRatio',{get:()=>2,configurable:true});
 const $=i=>document.getElementById(i);
-new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:'golmok',emscriptenPoolSize:8,godotPoolSize:4,focusCanvas:true,gdextensionLibs:[],fileSizes:{'golmok.pck':13101600,'golmok.wasm':38034280}})
+new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:'golmok',emscriptenPoolSize:8,godotPoolSize:4,focusCanvas:true,gdextensionLibs:[],fileSizes:{'golmok.pck':12985648,'golmok.wasm':38034280}})
 .startGame({onProgress:(a,b)=>{if(b)$('fill').style.width=Math.min(100,a/b*100)+'%';if(b&&a>=b)$('msg').textContent='여는 중이에요'}})
 .then(()=>{$('load').style.opacity=0;setTimeout(()=>$('load').remove(),400)},e=>{$('msg').textContent='열지 못했어요. 새로고침해 주세요. ('+e+')'});
 document.addEventListener('contextmenu',e=>e.preventDefault());

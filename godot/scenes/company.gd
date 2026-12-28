@@ -65,6 +65,7 @@ func _run(d: Dictionary, f: Dictionary, listed: bool, net: float) -> void:
 	K.btn(q, "수주 입찰", go.bind("bids"), "gold", true, 36, 120)
 	K.btn(q, "돈 넣기", _inject, "dark", true, 36, 120)
 	K.btn(q, "배당", _dividend.bind(d, f), "dark", true, 36, 120)
+	menu([["공급 계약", "supply", "ind_logistics"], ["지점", "branch", "ind_retail"], ["특허", "patent", "ji_ac_license"], ["인수·합병", "merge", "ji_st_sales"], ["노조", "union", "ji_scout"], ["스톡옵션", "option", "ji_contract"], ["자사주·증자", "capital", "ind_finance"], ["경영권 방어", "tender:" + str(f["cid"]) if listed else "tender", "ji_alert"]])
 	var c := K.card(root, "jb_card", 8)
 	var mult := float(f["demand"]) * float(f["equip_mult"]) * float(f["rep"])
 	K.text(c, "매출이 나오는 길", 36, K.WHITE, "b")

@@ -95,6 +95,7 @@ func build(d: Dictionary) -> void:
 		ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		var n := int(me.get("unread", 0)) if m[0] == "messenger" else 0
 		K.text(b, m[1] + (" %d" % n if n > 0 else ""), 29, K.GOLD if n > 0 else K.WHITE, "b", false, HORIZONTAL_ALIGNMENT_CENTER)
+	menu([["복권", "lotto", "ji_star"], ["경기 예측", "predict", "ji_ps_sense"], ["중고장터", "flea", "ind_shop"], ["신도시", "season", "ind_build"], ["도시 사건", "city", "ji_alert"]], 5)
 	var ns: Array = d.get("notes", [])
 	if not ns.is_empty():
 		K.section(root, "알림")

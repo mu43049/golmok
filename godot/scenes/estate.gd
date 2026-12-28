@@ -31,6 +31,7 @@ func build(d: Dictionary) -> void:
 	for a in d.get("areas", []):
 		var v := float(a["pct"])
 		K.tile(gr, a["name"], ("+" if v > 0 else "") + "%.2f%%" % v, K.tone(v))
+	menu([["상권 지도", "map", "ind_realtor"], ["신도시 시즌", "season", "ind_build"], ["도시 사건", "city", "ji_alert"]], 3)
 	if tab == "mine":
 		_mine(mine)
 	else:

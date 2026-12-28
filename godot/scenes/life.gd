@@ -55,7 +55,8 @@ func build(d: Dictionary) -> void:
 
 
 func _study(d: Dictionary, left: int) -> void:
-	K.text(root, "능력치는 여기서만 올라요. 본업을 아무리 해도 안 올라요.", 30, K.SOFT, "r", true)
+	menu([["중고장터", "flea", "ind_shop"], ["리셀", "resell", "ind_fashion"], ["배달 콜", "delivery", "ind_logistics"], ["알바", "alba", "ind_retail"]])
+	K.text(root, "능력치는 자기계발로 올라요. 회사원은 몰래 딴짓해도 조금 올라요.", 30, K.SOFT, "r", true)
 	if left == 0:
 		var w := K.row(root)
 		K.text(w, "오늘 활동을 다 썼어요.", 30, K.ORANGE, "b")

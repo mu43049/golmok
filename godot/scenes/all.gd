@@ -4,7 +4,7 @@ extends "res://ui/page.gd"
 const Main = preload("res://scenes/main.gd")
 const GROUPS := [
 	["생활", [["자기계발", "life"], ["내 집", "life"], ["이사", "life"], ["은행", "bank"], ["송금", "messenger:people", true], ["중고장터", "flea", true]]],
-	["직장·부업", [["내 책상", "work", true], ["연봉 협상", "messenger:offer", true], ["이직", "jobs", true], ["밑바닥 일", "street"], ["배달 콜", "delivery"], ["알바", "alba"], ["리셀", "resell", true]]],
+	["직장·부업", [["내 책상", "work", true], ["연봉 협상", "messenger:offer", true], ["이직", "jobs", true], ["밑바닥 일", "street"], ["배달 콜", "delivery", true], ["알바", "alba"], ["리셀", "resell", true]]],
 	["투자", [["주식", "invest", true], ["코인", "invest", true], ["선물", "futures", true], ["공모주 청약", "ipo", true], ["예금", "bank"], ["신용·공매도", "bank"], ["유저 대출", "loans", true], ["주식 대여", "lend", true], ["채굴기", "miner"], ["지수 상품", "index", true]]],
 	["부동산", [["법원 경매", "estate", true], ["폐창고 입찰", "estate", true], ["내 건물 임대", "estate:mine", true], ["상권 지도", "map", true]]],
 	["회사", [["내 사무실", "company"], ["수주 입찰", "bids", true], ["직원 고용", "company", true], ["설비", "company"], ["NPC 채용", "company"], ["상장", "company"], ["공급·운송 계약", "supply", true], ["노조", "union", true]]],

@@ -24,6 +24,11 @@ static func thumb(parent: Node, art: String, size: float = 140) -> Control:
 	return p
 
 
+## 백만원 아래는 원 단위까지, 그 위는 짧게
+static func money(n: float) -> String:
+	return K.won(n) if absf(n) < 1000000.0 else K.short(n)
+
+
 ## 작은 선 차트
 static func spark(parent: Node, v: Variant, w: float, h: float) -> Control:
 	var s := Spark.new()

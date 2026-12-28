@@ -74,6 +74,7 @@ func build(d: Dictionary) -> void:
 			_ballot(v, cid)
 	if not on:
 		_propose(d, cid)
+	K.btn(root, "공개매수로 주식 모으기", go.bind("tender:" + cid), "dark", true, 34, 104)
 	_chat()
 	_stakes(d)
 	_others(d, cid)
@@ -131,6 +132,7 @@ func _pledges(v: Dictionary, cid: String) -> void:
 		K.text(c, "%s %s" % [v[o[0]] if v.get(o[0]) != null else "대표 없음", o[2]], 28, K.WHITE, "b", true)
 		var s: Variant = v.get(o[1])
 		K.text(c, str(s) if s != null else "아직 공약이 없어요.", 31, K.SOFT if s != null else K.DIM, "r", true)
+	K.btn(root, "지킬 수 있는 공약 고르기", go.bind("option"), "dark", true, 34, 104)
 	if v.get("can_pledge") == true:
 		K.btn(root, "내 공약 걸기", func():
 			var a := await ask("공약", [{"label": "주주에게 약속할 것 (80자)", "value": "", "max": 80}], "걸기", "주주 모두에게 알림이 가요. 다시 걸면 바뀌어요.")

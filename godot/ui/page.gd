@@ -100,6 +100,15 @@ func _keep(y: int) -> void:
 		scroll.scroll_vertical = y
 
 
+## 다른 화면으로 가는 그림 단추 묶음. items = [[이름, 링크, 그림], ...]
+func menu(items: Array, cols: int = 4) -> void:
+	var gr := K.grid(root, cols, 10)
+	for it in items:
+		var c := K.card_btn(gr, go.bind(str(it[1])), "jb_card", 2, Vector4(6, 12, 6, 14))
+		K.icon(c, str(it[2]), 74).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		K.cut(c, str(it[0]), 28, K.WHITE, "b", HORIZONTAL_ALIGNMENT_CENTER)
+
+
 func go(link: String) -> void:
 	navigate.emit(link)
 

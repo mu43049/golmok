@@ -86,6 +86,7 @@ func build(d: Dictionary) -> void:
 		K.cut(h, "%s %s · %s" % [r["name"], r["body"], r["by"]], 31)
 		var tot := int(r["yes"]) + int(r["no"])
 		K.text(h, "믿음 %d%%" % (int(r["yes"]) * 100 / tot) if tot > 0 else "투표 전", 31, K.GOLD, "b")
+	menu([["지수 상품", "index", "ind_finance"], ["채굴기", "miner", "ind_it"], ["주식 대여", "lend", "ji_cash"], ["유상증자", "capital", "ji_star"]])
 	var ch := [["all", "전체"], ["mine", "내 종목"], ["up", "급등"], ["down", "급락"]]
 	if kind == "stock":
 		ch.append(["user", "유저 회사"])

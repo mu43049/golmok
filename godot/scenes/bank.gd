@@ -33,6 +33,7 @@ func build(d: Dictionary) -> void:
 		K.cut(c, o[1], 38, o[3], "k")
 		K.cut(c, o[2], 26, K.SOFT)
 	K.timer(root, int(d.get("month_left", 0)), 28, K.DIM, "이자와 예금 이자는 %s 뒤에 붙어요")
+	menu([["유저 대출", "loans", "ji_loan"], ["주식 대여", "lend", "ji_cash"], ["송금", "messenger:people", "ji_messenger"]], 3)
 	K.section(root, "대출")
 	var c := K.card(root, "jb_card", 12)
 	var r := K.row(c)

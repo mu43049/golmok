@@ -54,6 +54,8 @@ func build(f: Dictionary) -> void:
 	K.push(h)
 	if f.get("ceo") != null:
 		K.btn(h, "대표 %s" % f["ceo"], go.bind("meeting:" + arg), "dark", false, 30, 88)
+	if g.focus_data().get("kind", "stock") != "coin":
+		K.btn(h, "공개매수", go.bind("tender:" + arg), "dark", false, 30, 88)
 	K.btn(h, "선물", go.bind("futures:" + arg), "dark", false, 30, 88)
 	var t := K.row(root)
 	var v := K.col(t, -6)

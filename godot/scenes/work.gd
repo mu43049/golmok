@@ -27,6 +27,7 @@ func build(d: Dictionary) -> void:
 		_tasks(d)
 		_slack(sl)
 	_board(d)
+	menu([["노조", "union", "ji_scout"], ["스톡옵션", "option", "ji_contract"], ["알바", "alba", "ind_retail"], ["배달 콜", "delivery", "ind_logistics"]])
 	var r := K.row(root)
 	K.btn(r, "회사 보기, 이직", go.bind("jobs"), "dark", true, 34, 104)
 	if d.get("cid") != null:
