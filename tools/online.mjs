@@ -1,9 +1,10 @@
+import zlib from 'zlib';
 import http from 'http';import fs from 'fs';import {spawnSync} from 'child_process';import {createRequire} from 'module';
 const {chromium}=createRequire('/opt/node22/lib/node_modules/')('playwright');const R='/home/claude/golmok_repo/';
 const sql=q=>{const r=spawnSync('psql',['-h','/tmp','-p','5544','-U','postgres','-d','gt','-Atq','-v','ON_ERROR_STOP=1'],{input:q,encoding:'utf8'});if(r.status)console.log('SQL',r.stderr);return r.stdout.trim()};
 const lit=v=>typeof v==='number'?String(v):"'"+(typeof v==='object'?JSON.stringify(v):String(v)).replace(/'/g,"''")+"'";
 http.createServer((q,r)=>{const u=q.url.split('?')[0];
- if(u.includes('/rpc/')){let b='';q.on('data',x=>b+=x);q.on('end',()=>{const a=JSON.parse(b),f=u.split('/').pop();const o=sql(`set role anon; select public.${f}(${Object.entries(a).map(([k,v])=>k+'=>'+lit(v)).join(',')})`);r.writeHead(o?200:400,{'content-type':'application/json'});r.end(o)});return}
+ if(u.includes('/rpc/')){let b='';q.on('data',x=>b+=x);q.on('end',()=>{const a=JSON.parse(b),f=u.split('/').pop();const o=sql(`set role anon; select public.${f}(${Object.entries(a).map(([k,v])=>k+'=>'+lit(v)).join(',')})`);if(o&&o.length>1000){r.writeHead(200,{'content-type':'application/json','content-encoding':'gzip'});r.end(zlib.gzipSync(o))}else{r.writeHead(o?200:400,{'content-type':'application/json'});r.end(o)}});return}
  let f=u.replace('/golmok/','')||'index.html';if(!fs.existsSync(R+f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{html:'text/html',js:'text/javascript',wasm:'application/wasm'}[f.split('.').pop()]||'application/octet-stream'});fs.createReadStream(R+f).pipe(r)}).listen(8098);
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const k=390/1080,oy=(844-1920*k)/2,tb=844-90*k;let n=0;

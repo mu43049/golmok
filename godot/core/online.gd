@@ -22,6 +22,7 @@ var _busy := false
 var _closes_ms := 0
 var _polls := 0
 var _want_full := true
+var last_error := ""
 
 
 func _ready() -> void:
@@ -56,6 +57,7 @@ func _save_token(t: String) -> void:
 func rpc_call(fn: String, args: Dictionary) -> Dictionary:
 	var h := HTTPRequest.new()
 	h.timeout = 12.0
+	h.accept_gzip = false  # 브라우저가 이미 압축을 풀어 준다. 켜 두면 큰 응답을 한 번 더 풀다가 실패한다
 	add_child(h)
 	var bad := {"ok": false, "msg": "연결이 잠시 끊겼어요. 다시 해 주세요."}
 	if h.request(_base + "/rest/v1/rpc/" + fn, ["Content-Type: application/json", "apikey: " + KEY], HTTPClient.METHOD_POST, JSON.stringify(args)) != OK:
@@ -64,9 +66,11 @@ func rpc_call(fn: String, args: Dictionary) -> Dictionary:
 	var r: Array = await h.request_completed
 	h.queue_free()
 	if int(r[0]) != HTTPRequest.RESULT_SUCCESS or int(r[1]) != 200:
+		bad["msg"] += " (%d-%d)" % [int(r[0]), int(r[1])]
 		return bad
 	var d: Variant = JSON.parse_string((r[3] as PackedByteArray).get_string_from_utf8())
 	if not d is Dictionary:
+		bad["msg"] += " (내용 %d)" % (r[3] as PackedByteArray).size()
 		return bad
 	if d.get("auth", true) == false:
 		logout()
@@ -106,7 +110,9 @@ func pull() -> void:
 	_busy = false
 	_wait = POLL
 	if used != token or not bool(d.get("ok", false)):
+		last_error = str(d.get("msg", ""))
 		return
+	last_error = ""
 	if full:
 		_want_full = false
 	# 키별로 합친다. 짧은 응답에 없는 순위, 소식, 지갑, 안건은 직전 값을 그대로 둔다.
@@ -127,6 +133,8 @@ func enter(is_new: bool, nm: String, pw: String) -> Dictionary:
 		_want_full = true
 		_save_token(str(d["token"]))
 		await pull()
+		if not ready_state:  # 들어왔는데 첫 상태를 못 받았다. 멈춘 화면으로 두지 않고 이유를 보여 준다
+			return {"ok": false, "msg": last_error if last_error != "" else "골목 소식을 받지 못했어요. 다시 해 주세요."}
 	return d
 
 
