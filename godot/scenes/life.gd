@@ -43,7 +43,7 @@ func _extra_sig() -> String:
 
 func build(d: Dictionary) -> void:
 	var left := maxi(0, int(d["acts_max"]) - int(d["acts"]))
-	K.title(root, "생활", "남은 활동 %d / %d" % [left, int(d["acts_max"])], K.GOLD if left > 0 else K.RED)
+	K.title(root, "생활", "남은 활동 %d / %d" % [left, int(d["acts_max"])], K.GOLD if left > 0 else K.RED, "ji_life")
 	K.tabs(root, [["study", "자기계발"], ["home", "집"], ["job", "내 일자리"]], tab, func(t):
 		tab = t
 		scroll.scroll_vertical = 0
@@ -127,7 +127,7 @@ func _play(a: Dictionary) -> void:
 func _homes(d: Dictionary) -> void:
 	var n := int(d["home"])
 	var cur: Dictionary = d["homes"][n - 1]
-	K.scene(root, "home_%d" % n, "bg_street_night", 330)
+	K.scene(root, "home_%d" % n, "", 440)
 	var c := K.card(root, "jb_card_gold", 10)
 	var h := K.row(c)
 	K.text(h, "지금 " + str(cur["name"]), 42, K.GOLD, "k")
@@ -144,6 +144,10 @@ func _homes(d: Dictionary) -> void:
 		var need := float(x["dep"]) - float(d["deposit"])
 		var b := K.card(root, "jb_card_gold" if here else "jb_card", 8, Vector4(28, 18, 24, 22))
 		var r := K.row(b)
+		var t := K.scene(r, "home_%d" % int(x["n"]), "", 110)
+		t.custom_minimum_size.x = 190
+		t.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var v := K.col(r, 4)
 		K.text(v, x["name"], 38, K.GOLD if here else K.WHITE, "b")
 		K.text(v, "월세 %s · 보증금 %s" % [K.short(x["rent"]), K.short(x["dep"])], 29, K.SOFT, "r", true)

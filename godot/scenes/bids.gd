@@ -11,7 +11,7 @@ func build(d: Dictionary) -> void:
 	K.btn(top, "← 회사", go.bind("company"), "dark", false, 31, 92)
 	K.push(top)
 	K.text(top, "우리 능력 합 %.1f" % float(d.get("power", 0)), 32, K.GREEN, "b")
-	K.title(root, "수주 입찰")
+	K.title(root, "수주 입찰", "", K.SOFT, "ji_bid")
 	K.text(root, "가장 낮게 부른 회사가 따는 역경매예요. 일을 잘 끝내면 재료비 30%를 뺀 돈이 금고로 들어와요.", 30, K.SOFT, "r", true)
 	var ours: Array = []
 	var rest: Array = []
@@ -42,6 +42,7 @@ func build(d: Dictionary) -> void:
 		for x in rest:
 			var c := K.card(root, "jb_inset", 0, Vector4(28, 14, 28, 18))
 			var r := K.row(c)
+			K.icon(r, "ind_" + str(x["ind"]), 64)
 			var v := K.col(r, 0)
 			K.cut(v, "%s %s" % [x["client"], x["title"]], 32, K.SOFT, "b")
 			K.cut(v, "%s · %s" % [x["ind_name"], "%s %s" % [x["by"], K.short(x["price"])] if x.get("price") != null else "예산 %s, 첫 입찰 전" % K.short(x["budget"])], 28, K.DIM)

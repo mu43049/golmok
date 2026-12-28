@@ -23,7 +23,7 @@ func build(d: Dictionary) -> void:
 	var rate := float(d.get("rate", 0))
 	var cr := int(d.get("credit", 0))
 	var left := maxf(0, float(d.get("cap", 0)) - loan)
-	K.title(root, "은행", "쓸 수 있는 돈 %s" % K.short(free))
+	K.title(root, "은행", "쓸 수 있는 돈 %s" % K.short(free), K.SOFT, "ji_bank")
 	var gr := K.grid(root, 3)
 	for o in [["신용", "%d점" % cr, "900점 만점", K.GREEN if cr >= 700 else (K.GOLD if cr >= 500 else K.ORANGE)],
 			["빚 합계", K.short(loan), "이자 한 달 %s" % K.short(loan * rate / 100.0), K.WHITE],
@@ -36,6 +36,7 @@ func build(d: Dictionary) -> void:
 	K.section(root, "대출")
 	var c := K.card(root, "jb_card", 12)
 	var r := K.row(c)
+	K.portrait(r, "ch_npc_banker", 130)
 	var v := K.col(r, 0)
 	K.text(v, "신용 대출", 36, K.WHITE, "b")
 	K.text(v, "신용, 월급, 회사 이익만큼 한도가 늘어요", 27, K.DIM)

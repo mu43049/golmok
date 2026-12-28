@@ -94,7 +94,7 @@ func _two(inds: Array) -> void:
 		var v := K.col(h, 4)
 		K.text(v, o[1], 48, K.GOLD if on else K.WHITE, "k")
 		K.text(v, o[2], 31, K.WHITE, "r", true)
-		K.icon(h, o[5] if K.has_art(o[5]) else ("ch_hangyeol_idle" if o[0] == "founder" else "ch_seoa_work"), 200)
+		K.icon(h, o[5], 230)
 		var gr := K.grid(c, 3)
 		for t in o[3]:
 			K.tile(gr, t[0], t[1])

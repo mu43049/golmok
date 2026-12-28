@@ -14,7 +14,7 @@ func _extra_sig() -> String:
 
 func build(_d: Dictionary) -> void:
 	K.btn(root, "← 생활", go.bind("life"), "dark", false, 31, 92).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	K.title(root, "밑바닥 일", K.won(g.me().get("cash", 0)), K.GOLD)
+	K.title(root, "밑바닥 일", K.won(g.me().get("cash", 0)), K.GOLD, "ji_ac_street")
 	var s := K.scene(root, "bg_street_night", "bg_street_night", 560)
 	var p := TextureRect.new()
 	p.texture = K.Art.tex("ch_player_walk_cart")

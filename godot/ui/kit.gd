@@ -28,6 +28,9 @@ const STATS := {"dev": "개발", "sales": "영업", "craft": "손기술", "num":
 const PASSIVES := {"sense": ["촉", "소문이 진짜일 확률이 보인다"], "network": ["인맥왕", "구인 공고에 지원자가 더 온다"], "saver": ["짠돌이", "월세와 임대료가 15% 싸다"],
 	"night": ["야행성", "퇴근 후 활동을 한 번 더 한다"], "heart": ["강심장", "강제 청산 선이 조금 더 멀다"], "worker": ["일벌레", "성과가 덜 흔들린다"]}
 
+## 업종 이름 -> 그림
+const IND := {"건설": "build", "편의점·유통": "retail", "SI": "si", "부품 제조": "parts", "부동산 중개": "realtor", "보안": "security", "IT 서비스": "it", "패션": "fashion", "광고·마케팅": "ad", "인테리어": "interior", "쇼핑몰": "shop", "엔터": "enter", "금융·대부": "finance", "여행·숙박": "travel", "에너지": "energy", "자동차 정비": "garage", "미디어": "media", "카페·요식": "cafe", "물류·배송": "logistics", "게임": "game", "바이오": "bio", "교육·학원": "edu", "농수산": "farm", "식품 제조": "food"}
+
 static var _fonts := {}
 static var _boxes := {}
 static var _down := Vector2.ZERO  # 누른 자리. 밀어서 넘길 때 버튼이 눌리지 않게 한다
@@ -202,6 +205,7 @@ static func line(parent: Node) -> void:
 	var r := TextureRect.new()
 	r.texture = Art.tex("jb_divider")
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	r.custom_minimum_size = Vector2(0, 8)
 	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -244,9 +248,41 @@ static func kv(parent: Node, k: String, v: String, vcol: Color = WHITE, size: in
 	return text(h, v, size, vcol, "b")
 
 
-## 화면 제목 줄: 왼쪽 제목, 오른쪽 작은 글자
-static func title(parent: Node, s: String, right: String = "", rcol: Color = SOFT) -> Label:
+## 능력치 묶음에서 가장 높은 것에 맞는 직원 그림
+static func face(stats: Dictionary) -> String:
+	var best := "dev"
+	for k in stats:
+		if float(stats[k]) > float(stats.get(best, 0)):
+			best = k
+	return "ch_staff_" + str({"dev": "dev", "sales": "sales", "talk": "sales", "num": "num"}.get(best, "craft"))
+
+
+## 얼굴 쪽만 보이는 작은 사람 그림
+static func portrait(parent: Node, n: String, size: float = 116) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(size, size)
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.clip_contents = true
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(c)
+	var t := Art.tex(n)
+	var r := TextureRect.new()
+	r.texture = t
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var k := size * 1.75 / t.get_height()
+	r.size = Vector2(t.get_width(), t.get_height()) * k
+	r.position = Vector2((size - r.size.x) / 2.0, 0)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(r)
+	return c
+
+
+## 화면 제목 줄: 왼쪽 (그림과) 제목, 오른쪽 작은 글자
+static func title(parent: Node, s: String, right: String = "", rcol: Color = SOFT, art: String = "") -> Label:
 	var h := row(parent)
+	if art != "":
+		icon(h, art, 84)
 	text(h, s, 54, WHITE, "k")
 	push(h)
 	return text(h, right, 32, rcol, "b")
@@ -288,6 +324,7 @@ static func icon(parent: Node, n: String, size: float = 64) -> TextureRect:
 	if Art.has(n):
 		r.texture = Art.tex(n)
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	r.custom_minimum_size = Vector2(size, size) if Art.has(n) else Vector2.ZERO
 	r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -308,6 +345,7 @@ static func scene(parent: Node, n: String, fallback: String, height: float = 470
 	var r := TextureRect.new()
 	r.texture = Art.tex(n if Art.has(n) else fallback)
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	r.set_anchors_preset(Control.PRESET_FULL_RECT)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE

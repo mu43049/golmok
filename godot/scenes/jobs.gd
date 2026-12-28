@@ -47,7 +47,7 @@ func _mean(x: Dictionary) -> float:
 
 
 func build(d: Dictionary) -> void:
-	K.title(root, "어디에 입사할까", "")
+	K.title(root, "어디에 입사할까", "", K.SOFT, "ji_contract")
 	if founder:
 		K.text(root, "지금은 사장이라 지원할 수 없어요. 회사를 접으면 취직할 수 있어요.", 31, K.ORANGE, "r", true)
 	if d.get("has_job", false):
@@ -121,7 +121,8 @@ func _firm(x: Dictionary, on: bool) -> void:
 	var c := K.card_btn(root, func():
 		pick = "" if on else _key(x)
 		redraw(), "jb_card_gold" if on else "jb_card", 0, Vector4(28, 18, 28, 22))
-	var r := K.row(c)
+	var r := K.row(c, 18)
+	K.icon(r, "ind_" + str(K.IND.get(str(x["ind_name"]), "")), 92)
 	var v := K.col(r, 2)
 	var h := K.row(v, 12)
 	K.text(h, x["name"], 38, K.WHITE, "b")

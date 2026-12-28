@@ -25,6 +25,7 @@ static func tex(art_name: String) -> Texture2D:
 	if p != "":
 		var img := Image.load_from_file(p)
 		if img != null:
+			img.generate_mipmaps()  # 작게 그려도 가장자리가 매끈하게
 			t = ImageTexture.create_from_image(img)
 	if t == null:
 		# 그림이 아직 없을 때의 자리표시(회색 단색). 실제 그림을 넣으면 사라진다.

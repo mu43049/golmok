@@ -51,8 +51,9 @@ func build(d: Dictionary) -> void:
 	if open:
 		var on: bool = d.get("online", false) == true
 		K.text(top, "인사팀이 바로 답해요" if d["npc"] else ("둘 다 접속 중" if on else "상대는 자리를 비웠어요"), 30, K.GREEN if on else K.DIM, "b")
-	K.title(root, "연봉 협상", "%d번째 안" % int(d["round"]), K.ORANGE)
+	K.title(root, "연봉 협상", "%d번째 안" % int(d["round"]), K.ORANGE, "ji_contract")
 	var sub := K.row(root)
+	K.portrait(sub, ("ch_npc_scout" if d["npc"] else "ch_boss_m_sit") if not boss else "ch_worker_sit", 110)
 	K.cut(sub, "%s (%s) · 지원자 %s" % [d["company"], d["boss_name"] if d["npc"] else "대표 " + str(d["boss_name"]), d["emp_name"]], 30, K.DIM)
 	if not open:
 		_ended(d, boss)
@@ -216,6 +217,13 @@ func _sign(d: Dictionary, their: Dictionary) -> void:
 
 func _ended(d: Dictionary, boss: bool) -> void:
 	var done: bool = d["status"] == "done"
+	var s := K.scene(root, "office_5" if done else "seat_1", "", 420)
+	var m := K.icon(s, "fx_stamp_sign" if done else "ch_worker_tired", 340)
+	m.set_anchors_preset(Control.PRESET_CENTER)
+	m.offset_left = -170
+	m.offset_right = 170
+	m.offset_top = -170
+	m.offset_bottom = 170
 	var c := K.card(root, "jb_card_green" if done else "jb_card", 12)
 	K.text(c, {"done": "계약했어요", "no": "협상이 깨졌어요"}.get(d["status"], "끝난 협상이에요"), 44, K.GREEN if done else K.WHITE, "k")
 	K.text(c, "마지막 조건: 월 %s, 성과급 %d%%" % [K.short(d["boss"]["wage"]), int(d["boss"]["bonus"])], 31, K.SOFT, "r", true)

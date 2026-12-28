@@ -28,7 +28,7 @@ func _show(v: float) -> String:
 
 
 func build(d: Dictionary) -> void:
-	K.title(root, "순위", "체결될 때마다 바뀌어요", K.GREEN)
+	K.title(root, "순위", "체결될 때마다 바뀌어요", K.GREEN, "ji_rank")
 	var s := K.chips(root, KINDS, view_arg, func(id):
 		arg = id
 		g.set_view(view_name, view_arg)

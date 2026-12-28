@@ -8,7 +8,7 @@ func _init() -> void:
 
 func build(d: Dictionary) -> void:
 	var free := maxf(0, float(d.get("free", 0)))
-	K.title(root, "공모주 청약", "쓸 수 있는 돈 %s" % K.short(free))
+	K.title(root, "공모주 청약", "쓸 수 있는 돈 %s" % K.short(free), K.SOFT, "ji_star")
 	K.text(root, "유저가 키운 회사가 상장하기 전에 미리 사는 자리예요. 공모 물량의 60%를 유저에게 주고, 많이 몰리면 신청한 만큼 나눠요. 못 받은 몫은 돈으로 돌아와요.", 30, K.DIM, "r", true)
 	var list: Array = d.get("list", [])
 	K.section(root, "진행 중인 청약", "%d건" % list.size())

@@ -24,6 +24,7 @@ var _closes_ms := 0
 var _polls := 0
 var _want_full := true
 var last_error := ""
+var _pref := {}
 var view := ""        # 지금 화면 이름(gm_sync의 p_view)
 var view_arg := ""
 var data: Dictionary = {}   # 그 화면의 값
@@ -57,6 +58,17 @@ func _save_token(t: String) -> void:
 		var f := FileAccess.open("user://token", FileAccess.WRITE)
 		if f != null:
 			f.store_string(t)
+
+
+## 이 기기에만 남는 작은 설정(내 캐릭터 고르기)
+func pref(k: String, v: String = "") -> String:
+	if not _pref.has(k) and OS.has_feature("web"):
+		_pref[k] = str(JavaScriptBridge.eval("(()=>{try{return localStorage.getItem('jibun_%s')||''}catch(e){return ''}})()" % k, true))
+	if v != "":
+		_pref[k] = v
+		if OS.has_feature("web"):
+			JavaScriptBridge.eval("try{localStorage.setItem('jibun_%s','%s')}catch(e){}" % [k, v], true)
+	return str(_pref.get(k, ""))
 
 
 ## 서버 함수를 부른다. 언제나 {ok:bool, msg:String, ...}를 돌려준다.

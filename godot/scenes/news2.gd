@@ -26,7 +26,7 @@ func build(d: Dictionary) -> void:
 	if writing:
 		_write(d)
 		return
-	K.title(root, "낭만경제일보", "실제 기록만 실려요", K.DIM)
+	K.title(root, "낭만경제일보", "실제 기록만 실려요", K.DIM, "ji_news")
 	K.tabs(root, [["all", "전체"], ["rumor", "소문"], ["ind", "업종 수요"]], tab, func(id):
 		tab = id
 		scroll.scroll_vertical = 0

@@ -2,7 +2,6 @@ extends "res://ui/page.gd"
 ## 홈: 내 사무실(사장) 또는 내 자리(월급쟁이), 초당 버는 돈, 지금 벌어지는 일, 내 종목
 
 const EV := {"offer": ["협상", K.GOLD, "ji_contract"], "bid": ["수주 입찰", K.GREEN, "ji_bid"], "vote": ["주주총회", K.BLUE, "ji_vote"], "ipo": ["공모주 청약", K.PURPLE, "ji_invest"], "earning": ["실적 발표", K.GOLD, "ji_news"], "auction": ["경매", K.RED, "ji_gavel"]}
-const OFFICE_FB := ["bg_office_night", "bg_office_night", "bg_office_night", "bg_office_night", "bg_office_night", "bg_office_night"]
 
 var place := "work"
 
@@ -52,6 +51,7 @@ func build(d: Dictionary) -> void:
 		K.btn(r, "창업하기", go.bind("company"), "dark", true)
 	var rent := K.card_btn(root, go.bind("life"), "jb_card", 0, Vector4(30, 18, 30, 22))
 	var rr := K.row(rent)
+	K.icon(rr, "ji_estate", 52)
 	K.cut(rr, "%s 월세 %s%s" % [h.get("name", ""), K.short(h.get("rent", 0)), ", 집주인 %s" % h["landlord"] if h.get("landlord") != null else ""], 32, K.SOFT)
 	if int(h.get("miss", 0)) > 0:
 		K.text(rr, "밀림 %d/3" % int(h["miss"]), 30, K.RED, "b")
@@ -112,24 +112,43 @@ func _scene(d: Dictionary, firm: Variant, job: Variant, h: Dictionary) -> void:
 	if at_work and firm is Dictionary:
 		img = "office_%d" % int(firm["office"])
 		cap = "%s, 직원 %d / %d명" % [firm["office_name"], int(firm["staff"]), int(firm["cap"])]
-		who = "ch_boss_m_sit"
 	elif at_work:
 		img = "seat_%d" % int(job["title_n"])
 		cap = "%s의 %s 자리" % [job["company"], job["title"]]
-		who = "ch_worker_sit"
-	var s := K.scene(root, img, "bg_office_night" if at_work else "bg_street_night", 470)
-	var person := who if K.has_art(who) else ("ch_hangyeol_idle" if firm is Dictionary else "ch_seoa_work")
+	var s := K.scene(root, img, "", 540)
+	# 방 그림 가운데 빈 의자를 가리도록 내 사람을 앞에 앉힌다. 누르면 캐릭터가 바뀐다
+	var boss := "f" if g.pref("look") == "f" else "m"
+	var mood := "sit"
+	if firm is Dictionary:
+		var net := float(firm["rev"]) - float(firm["cost"])
+		mood = "sad" if net < 0 else ("happy" if float(firm["month_net"]) > 0 and int(firm["good_months"]) >= 1 else "sit")
+		who = "ch_boss_%s_%s" % [boss, mood]
+	elif job is Dictionary:
+		var lk := float(job["luck"])
+		who = "ch_worker_" + ("tired" if lk < 0.85 else ("happy" if lk >= 1.05 else "sit"))
+	else:
+		who = "ch_worker_tired"
 	var p := TextureRect.new()
-	p.texture = K.Art.tex(person)
+	p.texture = K.Art.tex(who)
 	p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	p.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	p.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	p.offset_left = -170
-	p.offset_right = 170
-	p.offset_top = -370
-	p.offset_bottom = -30
+	p.offset_left = -200
+	p.offset_right = 200
+	p.offset_top = -430
+	p.offset_bottom = -62
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	s.add_child(p)
+	if firm is Dictionary:
+		var sw := K.btn(s, "캐릭터", func():
+			g.pref("look", "m" if boss == "f" else "f")
+			redraw(), "dark", false, 28, 84)
+		sw.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		sw.offset_left = -170
+		sw.offset_right = -18
+		sw.offset_top = 18
+		sw.offset_bottom = 102
 	if firm is Dictionary or job is Dictionary:
 		var r := HBoxContainer.new()
 		r.position = Vector2(18, 18)
@@ -157,7 +176,9 @@ func _firm(f: Dictionary) -> void:
 	var c := K.card_btn(root, go.bind("company"), "jb_card", 14)
 	var r := K.row(c)
 	var v := K.col(r, 0)
-	K.text(v, "회사 매출 (실시간)", 28, K.DIM)
+	var vh := K.row(v, 10)
+	K.icon(vh, "ind_" + str(f.get("ind", "")), 44)
+	K.text(vh, "회사 매출 (실시간)", 28, K.DIM)
 	K.text(v, "초당 +%s" % K.won(f["rev"]), 58, K.GOLD, "k")
 	var v2 := K.col(r, 2)
 	v2.size_flags_horizontal = Control.SIZE_SHRINK_END

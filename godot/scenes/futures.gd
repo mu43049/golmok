@@ -115,7 +115,7 @@ func build(d: Dictionary) -> void:
 	if picking:
 		_picker(items)
 		return
-	K.title(root, "선물", "종목마다 하나씩")
+	K.title(root, "선물", "종목마다 하나씩", K.SOFT, "ji_time")
 	_chips(items)
 	var f: Dictionary = g.focus_data()
 	var mine := {}

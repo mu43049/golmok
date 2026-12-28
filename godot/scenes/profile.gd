@@ -66,6 +66,7 @@ func _wealth(d: Dictionary) -> void:
 		sum += maxf(0.0, p[1])
 	var c := K.card(root, "jb_card", 12)
 	var r := K.row(c)
+	K.portrait(r, "ch_boss_m_sit" if d.get("firm") is Dictionary else "ch_worker_sit", 120)
 	K.text(r, "순자산", 32, K.DIM)
 	K.text(r, K.short(worth), 48, K.WHITE, "k")
 	var bar := Bar.new()

@@ -66,7 +66,7 @@ func build(d: Dictionary) -> void:
 	var cid := str(d["cid"])
 	var v: Variant = d.get("vote")
 	var on: bool = v is Dictionary and not bool(v["closed"])
-	K.title(root, "주주총회", ("생중계 · " if on else "") + "접속 %d명" % int(d.get("online", 0)), K.RED if on else K.SOFT)
+	K.title(root, "주주총회", ("생중계 · " if on else "") + "접속 %d명" % int(d.get("online", 0)), K.RED if on else K.SOFT, "ji_vote")
 	if v is Dictionary:
 		_board(d, v, on)
 		if on:

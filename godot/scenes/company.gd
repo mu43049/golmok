@@ -9,6 +9,8 @@ var ind := ""
 var firm_name := ""
 var more := ""       # 운영 탭에서 펼친 칸: office, ind
 var inds: Array = []
+var s1 := "dev"
+var s2 := "num"
 
 
 func _init() -> void:
@@ -25,7 +27,7 @@ func build(d: Dictionary) -> void:
 		return
 	var f: Dictionary = d["firm"]
 	var listed: bool = f.get("cid") != null
-	K.title(root, "회사", "금고 " + K.short(f["vault"]), K.GOLD)
+	K.title(root, "회사", "금고 " + K.short(f["vault"]), K.GOLD, "ji_company")
 	var many: Array = d.get("my_firms", [])
 	if many.size() > 1:
 		K.chips(root, many.map(func(x): return [str(int(x["id"])), x["name"]]), str(int(f["id"])), func(i):
@@ -104,6 +106,7 @@ func _run(d: Dictionary, f: Dictionary, listed: bool, net: float) -> void:
 			var here := int(o["n"]) == int(f["office"])
 			var oc := K.card(root, "jb_card_gold" if here else "jb_inset", 0, Vector4(28, 16, 24, 20))
 			var x := K.row(oc)
+			_thumb(x, "office_%d" % int(o["n"]))
 			var w := K.col(x, 2)
 			K.text(w, "%s, %d명" % [o["name"], int(o["cap"])], 35, K.GOLD if here else K.WHITE, "b")
 			K.text(w, "보증금 %s · 월 %s" % [K.short(o["dep"]), K.short(o["rent"])], 29, K.SOFT, "r", true)
@@ -122,10 +125,18 @@ func _run(d: Dictionary, f: Dictionary, listed: bool, net: float) -> void:
 				if i["id"] == f["ind"]:
 					continue
 				var b := K.card_btn(gr, _change.bind(i), "jb_inset", 0, Vector4(16, 14, 16, 18))
+				K.icon(b, "ind_" + str(i["id"]), 84).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 				K.cut(b, i["name"], 31, K.WHITE, "b", HORIZONTAL_ALIGNMENT_CENTER)
 				K.text(b, K.short(i["setup"]), 28, K.GOLD if float(f["vault"]) >= float(i["setup"]) else K.DIM, "b", false, HORIZONTAL_ALIGNMENT_CENTER)
 				K.text(b, "수요 x%.2f" % float(i["demand"]), 27, K.tone(float(i["demand"]) - 1.0), "r", false, HORIZONTAL_ALIGNMENT_CENTER)
 		K.btn(root, "폐업하기", _close.bind(f), "red", true, 34, 104)
+
+
+func _thumb(p: Node, n: String) -> void:
+	var t := K.scene(p, n, "", 100)
+	t.custom_minimum_size.x = 170
+	t.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 func _fold(id: String, head: String, sub: String, ic: String) -> void:
@@ -204,6 +215,8 @@ func _staff(d: Dictionary, f: Dictionary) -> void:
 			K.text(r, "월 " + K.short(o["wage"]), 32, K.SOFT, "b")
 			K.text(r, "답하기" if o["mine"] else "기다리는 중", 32, K.GOLD if o["mine"] else K.DIM, "b")
 	var list: Array = d.get("staff", [])
+	s1 = str(f["s1"])
+	s2 = str(f["s2"])
 	K.section(root, "우리 직원", "%d / %d명" % [list.size(), int(f["cap"])])
 	if list.is_empty():
 		K.text(root, "아직 혼자예요. 아래에서 사람을 뽑으세요.", 31, K.DIM)
@@ -225,6 +238,7 @@ func _staff(d: Dictionary, f: Dictionary) -> void:
 		var a: Dictionary = apps[i]
 		var c := K.card(root, "jb_card", 0, Vector4(28, 18, 24, 22))
 		var r := K.row(c)
+		K.portrait(r, K.face(a["stats"]))
 		var v := K.col(r, 2)
 		var n := K.row(v, 12)
 		K.text(n, a["name"], 36, K.WHITE, "b")
@@ -243,6 +257,7 @@ func _staff(d: Dictionary, f: Dictionary) -> void:
 	for p in seek:
 		var c := K.card(root, "jb_card", 0, Vector4(28, 18, 24, 22))
 		var r := K.row(c)
+		K.portrait(r, "ch_worker_sit")
 		var v := K.col(r, 2)
 		var n := K.row(v, 12)
 		K.text(n, p["name"], 36, K.WHITE, "b")
@@ -261,6 +276,7 @@ func _person(s: Dictionary) -> void:
 	var gain := float(s["makes"]) - float(s["costs"])
 	var c := K.card(root, "jb_card", 10, Vector4(28, 18, 24, 22))
 	var r := K.row(c)
+	K.portrait(r, "ch_worker_sit" if s["user"] else K.face({s1: 2, s2: 1} if int(s["id"]) % 3 > 0 else {s2: 1}))
 	var v := K.col(r, 2)
 	var n := K.row(v, 12)
 	K.text(n, s["name"], 38, K.WHITE, "b")

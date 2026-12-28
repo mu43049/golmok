@@ -72,7 +72,7 @@ func build(d: Dictionary) -> void:
 	built = true
 	order_sig = _order()
 	rows.clear()
-	K.title(root, "투자", "24시간 장 열림", K.GREEN)
+	K.title(root, "투자", "24시간 장 열림", K.GREEN, "ji_invest")
 	var ip := int(d.get("ipo", 0))
 	K.tabs(root, [["stock", "주식"], ["coin", "코인"], ["futures", "선물"], ["ipo", "공모주 %d" % ip if ip > 0 else "공모주"], ["bank", "예금"]], kind, _pick_kind)
 	var gr := K.grid(root, 3)

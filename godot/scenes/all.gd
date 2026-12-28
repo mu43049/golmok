@@ -13,6 +13,8 @@ const GROUPS := [
 	["기록과 놀이", [["소식", "news"], ["실적 발표", "news"], ["업종 수요", "news:ind"], ["복권", ""], ["경기 예측", ""], ["신도시 시즌", ""]]],
 ]
 
+const IC := {"자기계발": "ji_ac_study", "내 집": "ji_estate", "이사": "ji_home", "은행": "ji_bank", "송금": "ji_cash", "중고장터": "ind_shop", "내 자리": "ji_staff", "연봉 협상": "ji_contract", "이직": "ji_scout", "밑바닥 일": "ji_ac_street", "배달 콜": "ind_logistics", "리셀": "ind_fashion", "주식": "ji_invest", "코인": "ji_coin", "선물": "ji_time", "공모주 청약": "ji_star", "예금": "ji_ps_saver", "신용·공매도": "ji_loan", "채굴기": "ind_it", "지수 상품": "ind_finance", "법원 경매": "ji_gavel", "폐창고 입찰": "ji_lock", "내 건물 임대": "ind_realtor", "상권 지도": "ind_retail", "내 사무실": "ji_company", "수주 입찰": "ji_bid", "직원 고용": "ji_staff", "설비": "ji_equip", "NPC 채용": "ji_ps_network", "상장": "ji_invest", "공급·운송 계약": "ind_logistics", "노조": "ji_st_sales", "사무실 이전": "ji_estate", "업종 바꾸기": "ji_demand", "배당": "ji_cash", "개인회생": "ji_ps_heart", "지점": "ind_retail", "특허": "ji_ac_license", "자사주·증자": "ind_finance", "주주총회": "ji_vote", "공약": "ji_st_talk", "표 위임": "ji_st_sales", "공개매수": "ji_cash", "합병": "ji_st_sales", "메신저": "ji_messenger", "포장마차": "ind_cafe", "순위 9종": "ji_rank", "내 프로필": "ji_ps_worker", "스카우트": "ji_scout", "소문 게시판": "ji_rumor", "관전 채팅": "ji_ps_sense", "소식": "ji_news", "실적 발표": "ji_st_num", "업종 수요": "ji_demand", "복권": "ji_star", "경기 예측": "ji_ps_sense", "신도시 시즌": "ind_build"}
+
 
 func _init() -> void:
 	view_name = ""
@@ -24,7 +26,7 @@ func _extra_sig() -> String:
 
 func build(_d: Dictionary) -> void:
 	var live := K.has_art("ji_live")
-	K.title(root, "전체 메뉴", "" if live else "초록 글자는 유저끼리 실시간", K.GREEN)
+	K.title(root, "전체 메뉴", "" if live else "초록 글자는 유저끼리 실시간", K.GREEN, "ji_all")
 	if live:
 		var h := K.row(root, 8)
 		K.icon(h, "ji_live", 32)
@@ -43,10 +45,13 @@ func build(_d: Dictionary) -> void:
 				c = K.card(gr, "jb_inset", 0, pad)
 			else:
 				c = K.card_btn(gr, go.bind(link), "jb_card", 0, pad)
-			c.custom_minimum_size = Vector2(0, 88)
+			c.custom_minimum_size = Vector2(0, 168)
 			c.alignment = BoxContainer.ALIGNMENT_CENTER
+			K.icon(c, IC.get(it[0], ""), 84).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			if on and live:
-				K.icon(c, "ji_live", 26).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+				var lv := K.icon(c.get_parent(), "ji_live", 38)
+				lv.size_flags_horizontal = Control.SIZE_SHRINK_END
+				lv.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 			K.cut(c, it[0], 30, K.DIM if link == "" else (K.GREEN if on and not live else K.WHITE), "r" if link == "" else "b", HORIZONTAL_ALIGNMENT_CENTER)
 			if link == "":
 				K.text(c, "준비 중", 26, K.DIM, "r", false, HORIZONTAL_ALIGNMENT_CENTER)

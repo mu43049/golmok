@@ -20,7 +20,7 @@ func build(d: Dictionary) -> void:
 	var sum := 0.0
 	for b in mine:
 		sum += float(b["value"])
-	K.title(root, "부동산", "내 건물 %d채 · %s" % [mine.size(), K.short(sum)] if not mine.is_empty() else "")
+	K.title(root, "부동산", "내 건물 %d채 · %s" % [mine.size(), K.short(sum)] if not mine.is_empty() else "", K.SOFT, "ji_estate")
 	K.tabs(root, [["bid", "경매"], ["mine", "내 건물"], ["move", "이사"]], tab, func(id):
 		if id == "move":
 			go("life")
@@ -44,7 +44,11 @@ func _auctions(all: Array) -> void:
 	all.sort_custom(func(x, y): return int(x["id"]) < int(y["id"]))  # 새 경매가 위로 끼어들어 엉뚱한 단추가 눌리지 않게 나온 순서로 둔다
 	var court := all.filter(func(a): return a["kind"] == "court")
 	var store := all.filter(func(a): return a["kind"] == "storage")
-	K.section(root, "법원 경매 (유저끼리 실시간)", "진행 %d건" % court.size())
+	var jc := K.row(root)
+	K.portrait(jc, "ch_npc_judge", 130)
+	var jv := K.col(jc, 0)
+	K.text(jv, "법원 경매 (유저끼리 실시간)", 38, K.WHITE, "b")
+	K.text(jv, "진행 %d건. 마감 때 가장 높게 부른 사람이 가져가요." % court.size(), 29, K.DIM, "r", true)
 	if court.is_empty():
 		K.text(root, "지금은 나온 건물이 없어요. 곧 새 경매가 열려요.", 31, K.DIM, "r", true)
 	for a in court:

@@ -26,7 +26,7 @@ func _extra_sig() -> String:
 func build(d: Dictionary) -> void:
 	var os: Array = d.get("offers", [])
 	var wait := os.filter(func(o): return o["mine"]).size()
-	K.title(root, "메신저", "접속 %d명" % int(g.ranking().get("online", 0)), K.GREEN)
+	K.title(root, "메신저", "접속 %d명" % int(g.ranking().get("online", 0)), K.GREEN, "ji_messenger")
 	K.tabs(root, [["offer", "제안함" + (" %d" % wait if wait > 0 else "")], ["room", "대화"], ["people", "사람"], ["pub", "포장마차"]], tab, func(id):
 		tab = id
 		scroll.scroll_vertical = 0

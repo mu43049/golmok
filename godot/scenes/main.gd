@@ -15,6 +15,9 @@ const PAGES := {
 	"bank": ["bank", "home"], "news": ["news2", "home"], "rank": ["rank", "home"], "profile": ["profile", "home"], "all": ["all", "home"], "setup": ["setup", ""],
 }
 
+## 알림 글에 이 말이 있으면 띄울 효과 그림
+const FX := [["fx_win", ["낙찰!", "일감을 땄어요", "상장 완료", "대표가 됐어요", "승진했어요"]], ["fx_lose", ["강제 청산", "퇴거됐어요", "밀려났어요", "망쳤어요"]], ["fx_money", ["들어왔어요", "배당 ", "벌었어요"]], ["fx_stamp_sign", ["서명했어요"]]]
+
 var g: Node
 var bg: TextureRect
 var holder: Control
@@ -50,6 +53,11 @@ func _ready() -> void:
 	toasts.add_theme_constant_override("separation", 10)
 	toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(toasts)
+	var pk := Timer.new()
+	pk.wait_time = 8.0
+	pk.autostart = true
+	pk.timeout.connect(_peek)
+	add_child(pk)
 	if g._base != g.URL:  # 시험용: 시험 도구가 화면을 바꿀 수 있게 한다. 실제 서버에서는 꺼져 있다
 		var tm := Timer.new()
 		tm.wait_time = 0.2
@@ -190,14 +198,48 @@ func _refresh() -> void:
 	if current == "" or current == "setup":
 		current = ""
 		open("home")
-	# 새 알림은 어느 화면에 있든 위에 띄운다
 	if g.data_view == "home":
-		var top := 0
-		for n in g.data.get("notes", []):
-			top = maxi(top, int(n.get("id", 0)))
-			if _note_seen >= 0 and int(n.get("id", 0)) > _note_seen and int(n.get("ago", 99)) < 60:
-				say(str(n.get("body", "")), true, str(n.get("link", "")))
-		_note_seen = maxi(_note_seen, top)
+		_notes(g.data.get("notes", []))
+
+
+## 홈이 아닌 화면에 있을 때도 새 알림을 받아 온다
+func _peek() -> void:
+	if g.token == "" or g.view == "home" or g.me().get("path") == null:
+		return
+	var d: Dictionary = await g.rpc_call("gm_sync", {"p_token": g.token, "p_focus": "-", "p_full": false, "p_view": "home", "p_arg": ""})
+	if d.get("data") is Dictionary:
+		_notes(d["data"].get("notes", []))
+
+
+func _notes(ns: Array) -> void:
+	var top := 0
+	for n in ns:
+		top = maxi(top, int(n.get("id", 0)))
+		if _note_seen >= 0 and int(n.get("id", 0)) > _note_seen and int(n.get("ago", 99)) < 60:
+			var s := str(n.get("body", ""))
+			say(s, true, str(n.get("link", "")))
+			for f in FX:
+				if f[1].any(func(w): return s.contains(w)):
+					burst(f[0])
+					break
+	_note_seen = maxi(_note_seen, top)
+
+
+## 가운데에 크게 터졌다 사라지는 그림
+func burst(n: String) -> void:
+	var r := TextureRect.new()
+	r.texture = Art.tex(n)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.size = Vector2(400, 400)
+	r.pivot_offset = r.size / 2.0
+	r.position = (size - r.size) / 2.0
+	r.scale = Vector2(0.4, 0.4)
+	add_child(r)
+	var tw := r.create_tween()
+	tw.tween_property(r, "scale", Vector2(2.3, 2.3), 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.35)
+	tw.tween_property(r, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(r.queue_free)
 
 
 func _show_login() -> void:

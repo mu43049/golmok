@@ -35,7 +35,7 @@ document.addEventListener('focusin',e=>{if(on&&!q('ask').contains(e.target))(q('
 
 if(devicePixelRatio>2)Object.defineProperty(window,'devicePixelRatio',{get:()=>2,configurable:true});
 const $=i=>document.getElementById(i);
-new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:'golmok',emscriptenPoolSize:8,godotPoolSize:4,focusCanvas:true,gdextensionLibs:[],fileSizes:{'golmok.pck':10093456,'golmok.wasm':38034280}})
+new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,executable:'golmok',emscriptenPoolSize:8,godotPoolSize:4,focusCanvas:true,gdextensionLibs:[],fileSizes:{'golmok.pck':10789936,'golmok.wasm':38034280}})
 .startGame({onProgress:(a,b)=>{if(b)$('fill').style.width=Math.min(100,a/b*100)+'%';if(b&&a>=b)$('msg').textContent='여는 중이에요'}})
 .then(()=>{$('load').style.opacity=0;setTimeout(()=>$('load').remove(),400)},e=>{$('msg').textContent='열지 못했어요. 새로고침해 주세요. ('+e+')'});
 document.addEventListener('contextmenu',e=>e.preventDefault());
